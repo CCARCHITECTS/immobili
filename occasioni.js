@@ -66,7 +66,7 @@ document.getElementById("vOcc").innerHTML=`<style>
   <p><b>Valore di rivendita</b> = prezzo al m² di un ristrutturato nella zona × metri quadri: «prudente» usa il minimo della forbice, «centrale» il valore di mezzo.<br>
   <b>Sotto mercato</b> = quanto il prezzo è più basso del valore di mezzo di una casa da ristrutturare nella stessa zona.<br>
   <b>Costo totale</b> = prezzo + imposta di registro + spese fisse + lavori + arretrati condominiali noti.<br>
-  <b>Guadagno</b> = valore di rivendita − spese di vendita − costo totale, meno le tasse se ne hai scritto la percentuale.<br>
+  <b>Guadagno</b> = valore di rivendita − spese di vendita − costo totale, meno le tasse della società (IRES 24% più IRAP 3,9%, stima da confermare con il commercialista).<br>
   <b>Affitto stimato</b> = canone medio richiesto nella zona (per Torino: Immobiliare.it, novembre 2026) × metri quadri, tolto lo sconto. Altre fonti danno canoni molto più bassi: verifica sempre con annunci simili.<br>
   <b>Resa dell'affitto</b> = (affitto incassato − tasse − costi annui a tuo carico) ÷ investimento (prezzo, registro, spese fisse, arretrati, lavori per affittare).<br>
   <b>Prezzo massimo</b> = il prezzo più alto a cui comprare per ottenere il guadagno che vuoi.<br>
@@ -88,7 +88,7 @@ const CAN=[16.91,16.91,13.71,12.45,13.6,11.98,14.35,12.92,12.45,12.45,11.97,10.6
 // soglie comuni a tutta l'app, dalla sezione Impostazioni
 const SO={sogliaA:5,sogliaV:20},leggiSO=v=>{for(const k in SO)if(typeof v?.[k]==="number")SO[k]=v[k]};
 const soLocali=()=>{try{leggiSO(JSON.parse(localStorage.getItem("immobili-impostazioni-v1")||"null"))}catch(e){}};soLocali();
-const PAR=[["lavori","Lavori, tutto compreso (€ al m²)",1050],["registro","Imposta di registro (%)",9],["fisse","Spese fisse di acquisto (€)",4000],["vendita","Spese di vendita (%)",4],["lavAff","Lavori per affittare (€ al m²)",1050],["scCan","Sconto sul canone richiesto (%)",15],["sfitto","Mesi senza inquilino all'anno",1],["gest","Costi annui a tuo carico (€ al m²)",25],["tasse","Tasse della società (%), 0 = prima delle tasse",0]];
+const PAR=[["lavori","Lavori, tutto compreso (€ al m²)",1050],["registro","Imposta di registro (%)",9],["fisse","Spese fisse di acquisto (€)",4000],["vendita","Spese di vendita (%)",4],["lavAff","Lavori per affittare (€ al m²)",1050],["scCan","Sconto sul canone richiesto (%)",15],["sfitto","Mesi senza inquilino all'anno",1],["gest","Costi annui a tuo carico (€ al m²)",25],["tasse","Tasse della società (%), 0 = prima delle tasse",27.9]];
 const K="occasioni-ipotesi-v1";let par={};try{par=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
 for(const [k,,v] of PAR)if(typeof par[k]!=="number")par[k]=v;
 if(par.riv!=="centrale")par.riv="prudente";
@@ -153,7 +153,7 @@ function minimoA(o){const z=zonaDi(o);if(!z||!(o.prezzo>0))return 0;const s=SO.s
  return u>0?Math.ceil(s*(o.prezzo*(1+par.registro/100)+par.fisse+(o.arretrati||0))/u):Infinity}
 const forse=o=>{if(!zonaDi(o))return false;const a=minimo(o),b=minimoA(o);return(a>0&&a<=120)||(b>0&&b<=120)};
 function verdetto(o,c){if(!c)return["Non si può ancora dire","nd",zonaDi(o)&&!o.mq?`Mancano i metri quadri. Per la vendita ${isFinite(minimo(o))?`servono almeno ${minimo(o)} m²`:"non conviene a nessuna superficie"}, per l'affitto ${isFinite(minimoA(o))?`almeno ${minimoA(o)} m²`:"non conviene a nessuna superficie"}.`:nc(o.comune)==="torino"?"Manca la zona.":"Mancano prezzi e canoni di "+esc(o.comune)+", con fonte e data."];
- const v=`Vendita: ${c.roi<0?"perdita":"guadagno"} del ${pc1(Math.abs(c.roi))} sui costi, soglia ${pc(SO.sogliaV)}. `,a=`Affitto: resa del ${pc1(c.resa)} all'anno, soglia ${pc1(SO.sogliaA)}.${par.tasse?"":" Prima delle tasse."}`,occ=/^occupato|liberazione/i.test(o.occupazione||"")?" Va prima liberato: tempi e costi non sono nel conto.":"";
+ const v=`Vendita: ${c.roi<0?"perdita":"guadagno"} del ${pc1(Math.abs(c.roi))} sui costi, soglia ${pc(SO.sogliaV)}. `,a=`Affitto: resa del ${pc1(c.resa)} all'anno, soglia ${pc1(SO.sogliaA)}. ${par.tasse?`Dopo le tasse, stimate al ${String(par.tasse).replace(".",",")}%.`:"Prima delle tasse."}`,occ=/^occupato|liberazione/i.test(o.occupazione||"")?" Va prima liberato: tempi e costi non sono nel conto.":"";
  const se=occ&&(c.okV||c.okA)?", se si libera":"";return[(c.okV&&c.okA?"Affare per vendita e affitto":c.okV?"Affare per la vendita":c.okA?"Affare per l'affitto":"Non è un affare")+se,c.okV||c.okA?"ok":"no",v+a+occ]}
 function draw(){
  for(const b of $("ocFiltri").children)b.setAttribute("aria-pressed",b.dataset.f===filtro);
