@@ -371,7 +371,7 @@ summary{cursor:pointer;min-height:32px}
   <div class="top">
     <div>
       <h1 id="i_title">L'operazione funziona?</h1>
-      <p class="sub">Inserisci indirizzo, acquisto, notaio e lavori: il prezzo di rivendita arriva dalla zona di Torino e il conto si aggiorna mentre scrivi. All'apertura trovi un esempio da sostituire con i tuoi dati.</p>
+      <p class="sub">Inserisci indirizzo, acquisto, notaio e lavori: il prezzo di rivendita arriva dalla zona di Torino e il conto si aggiorna mentre scrivi. Gli scenari salvati sono qui sotto: premi «Apri» per vederne i conti.</p>
     </div>
     <div class="tools">
       <button id="i_bSave" class="pri" type="button">Salva scenario</button>
@@ -380,6 +380,8 @@ summary{cursor:pointer;min-height:32px}
       <button id="i_bMove" type="button">Comprato: sposta in Gestione</button>
     </div>
   </div>
+  <div style="margin:18px 0"><h2>Scenari salvati</h2>
+    <div class="scen" id="i_scen"></div></div>
 
   <div class="main">
     <form class="inputs" id="i_f" autocomplete="off">
@@ -485,8 +487,6 @@ summary{cursor:pointer;min-height:32px}
     <h2>Utile netto se cambiano vendita e lavori</h2>
     <div class="scroll"><table class="sens" id="i_sens"></table></div>
     <p class="note">Righe: prezzo di vendita al m². Colonne: costo dei lavori. Riquadro: lo scenario attuale. Valori in migliaia di euro.</p>
-    <h2 style="margin-top:22px">Scenari salvati</h2>
-    <div class="scen" id="i_scen"></div>
   </div>
 </div>
 <div class="wrap"><p class="note" style="margin-top:22px">Stima indicativa, non sostituisce il commercialista. Imposte di acquisto: da privato registro 9% (2% prima casa, minimo 1.000 €) più ipotecaria e catastale 50 € ciascuna; da impresa IVA 10% (4% prima casa) più 200 € per ciascuna imposta fissa. Prezzo-valore: rendita × 1,05 × 120 (× 110 prima casa). Prezzi di zona per Torino: fonti Gruppo Il Sestante (maggio 2026), Zerasa (giugno 2026), Casaland (febbraio 2026); le zone segnate «stima» sono ricavate dalle medie delle macrozone. Plusvalenza (persona fisica): vendita meno costi di vendita, acquisto con oneri e lavori; le spese di possesso e gli interessi non si scalano. Società: le tasse si calcolano sull'utile lordo con l'aliquota indicata.</p></div>
@@ -1009,7 +1009,7 @@ function sens(s){
 let SC=null;
 function getSc(){if(SC)return SC.map(x=>({...x}));try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
 function setSc(a){SC=a.map(x=>({...x,id:x.id||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6))}));try{localStorage.setItem(KEY,JSON.stringify(SC))}catch(e){}if(window.__immo)window.__immo.saveScen(SC)}
-window.__immoScen={load(a){SC=a;scen()},local:()=>getSc()};
+window.__immoScen={load(a){SC=a;scen();const c=read();if(a.length&&!c.ind.trim()&&c.nome===EX.nome&&c.prezzo===EX.prezzo){write({...EX,...a[0].s});render()}},local:()=>getSc()};
 function scen(){const a=getSc();$("scen").innerHTML=a.length?a.map((x,i)=>{const o=calc({...EX,...x.s});return`<div class="sc"><div><b>${esc(x.s.nome||"Senza nome")}</b><br><small>${esc(x.d)} · utile ${eur(o.netto)} · ${pct(o.marg)}</small></div><div class="tools"><button type="button" data-l="${i}">Apri</button><button type="button" data-fs="${esc(x.id||"")}">Fatture</button><button type="button" data-d="${i}">Elimina</button></div><div class="fscen" data-scen="${esc(x.id||"")}" hidden></div></div>`}).join(""):`<p class="empty">Nessuno scenario salvato. Premi «Salva scenario» per confrontare più ipotesi sullo stesso immobile o su immobili diversi. Li vedono entrambi i soci.</p>`}
 function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
 $("f").addEventListener("input",render);$("f").addEventListener("change",render);$("f").addEventListener("submit",e=>e.preventDefault());
