@@ -315,6 +315,11 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
 @media(max-width:760px){.lvR{grid-template-columns:36px minmax(0,1fr) auto}.lvR>.btn{grid-column:2/-1;justify-self:start}.lvF{grid-template-columns:minmax(0,1fr) auto}.lvF .sel{grid-column:1/-1}.lvV{grid-template-columns:1fr 1fr 1fr}.lvV .lvD,.lvV .lvC,.lvV .lvO{grid-column:1/-1}.lvV .lvT{grid-column:1/3;text-align:left}.pzH{display:none}.pz summary{grid-template-columns:1fr 1fr 1fr}.pz summary>span:first-child{grid-column:1/-1}.pz .n{text-align:left}.pz .n::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
 #progetto[data-sez=lavori] #form>[data-s~=lavori]{display:block}
 .tag a{color:inherit}
+
+/* scadenze, incassi, numeri d'insieme */
+#progetto[data-sez=affitto] #form>[data-s~=affitto]{display:block}#progetto[data-sez=affitto] .side{display:none}#progetto[data-sez=affitto] .grid{grid-template-columns:minmax(0,1fr)!important}#sezAff[hidden]{display:none}
+#casa{margin:4px 0 30px}#casa[hidden]{display:none}.scR{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.scR small{display:block;font-size:13px;color:var(--mute);line-height:1.5}.scR small a{color:inherit}.scR .bar{margin:0}.scD{border-left:4px solid var(--line);padding-left:12px}.scD.no{border-color:light-dark(#c62828,#ff8a8a)}.scD.mid{border-color:light-dark(#d98200,#ffc46b)}.scD.ok{border-color:light-dark(#00a35c,#7be0ad)}.scD.no small{color:light-dark(#a11d1d,#ffb0b0)}
+@media(max-width:760px){.scR{grid-template-columns:112px minmax(0,1fr)}.scR .bar{grid-column:1/-1}#casa .opK{grid-template-columns:1fr 1fr}#casa .opK>div{padding:12px}#casa .opK b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -332,6 +337,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
   <div class="tit"><h2 id="elT">Gestione immobiliare</h2></div>
   <p class="sub" id="elS"></p>
   <div class="bar"><a class="btn pri2" id="simula" href="#simula" hidden>Simula un acquisto</a><button class="btn" id="add">+ Nuovo immobile</button><button class="btn" id="piu">+ Più immobili insieme</button><button class="btn" id="merge">Unisci immobili</button></div>
+  <div id="casa" hidden></div>
   <div id="filtri"></div>
   <div id="props"></div>
   <div class="archive" id="archive"></div>
@@ -347,7 +353,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
  <div class="wrap">
   <div class="tit"><h2 id="pNome"></h2><span class="badge" id="pStato"></span></div><p class="note" id="pInd" style="font-size:15px;margin:0"></p>
   <a class="opLink" id="opLink" hidden></a>
-  <nav class="sez" id="sez" aria-label="Parti del progetto"><a data-z="riepilogo">Riepilogo</a><a data-z="spese">Spese e fatture</a><a data-z="lavori">Lavori e preventivi</a><a data-z="documenti">Documenti</a><a data-z="dati">Dati immobile</a><a data-z="conti" id="sezConti">Valore stimato</a></nav>
+  <nav class="sez" id="sez" aria-label="Parti del progetto"><a data-z="riepilogo">Riepilogo</a><a data-z="spese">Spese e fatture</a><a data-z="lavori">Lavori e preventivi</a><a data-z="affitto" id="sezAff">Contratto e incassi</a><a data-z="documenti">Documenti</a><a data-z="dati">Dati immobile</a><a data-z="conti" id="sezConti">Valore stimato</a></nav>
  </div>
 </section>
 
@@ -384,6 +390,8 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
     <div class="panel hide" id="vCom"></div>
     <div class="fields" id="g_acq" style="margin-top:12px"></div>
    </fieldset>
+   <div data-s="affitto" id="boxCon"></div>
+   <fieldset data-s="riepilogo" id="boxSc" style="margin-top:16px"><legend>Scadenze</legend><div id="scP"></div></fieldset>
    <div data-s="lavori" id="boxLav"><div class="opK" id="lvK"></div>
     <div class="bar" style="margin-top:16px"><label class="btn pri2 carica">Carica preventivo o computo<input type="file" id="lvFile" multiple accept="image/*,application/pdf,.pdf"></label><button type="button" class="btn" id="lvNuovo">+ Scrivi a mano</button><button type="button" class="btn" id="lvStima">Stima veloce al m²</button></div>
     <p class="note" id="lvMsg" role="status" style="margin:8px 0 0"></p><div class="panel hide" id="lvPan"></div>
@@ -640,6 +648,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
   <label for="s_sogliaA">Affitto: rendimento netto minimo all'anno<span class="in"><input id="s_sogliaA" data-s="sogliaA" inputmode="decimal"><span>%</span></span></label>
   <label for="s_sogliaV">Vendita: utile minimo sui costi<span class="in"><input id="s_sogliaV" data-s="sogliaV" inputmode="decimal"><span>%</span></span></label>
   <label for="s_scontoAff">Quanto vale in meno un immobile affittato<span class="in"><input id="s_scontoAff" data-s="scontoAff" inputmode="decimal"><span>%</span></span></label>
+  <label for="s_foi">Variazione ISTAT in un anno, per gli affitti<span class="in"><input id="s_foi" data-s="foi" inputmode="decimal"><span>%</span></span></label>
   <label for="s_ivaDetr">La società recupera l'IVA?<select class="sel" id="s_ivaDetr" data-s="ivaDetr"><option value="">No: l'IVA è un costo</option><option value="1">Sì: l'IVA resta fuori dai costi</option></select></label>
  </form>
  <p class="hint">Affitto: «Conviene» se il rendimento netto arriva alla soglia, «Al limite» se arriva ad almeno tre quarti. Vendita: «Conviene» se anche con il prezzo di vendita più basso della forbice l'utile arriva alla soglia, «Sotto la soglia» se non ci arriva nemmeno con il più alto.</p>
@@ -647,7 +656,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
 </div></section>
 </div>
 <div class="view" data-view="prezzario" id="vPz" hidden><section class="band"><div class="wrap"><h2>Prezzario dello studio</h2><p class="sub">Quanto costa ogni lavorazione, senza IVA. Parte dai prezzi di mercato e diventa tuo con i preventivi che confermi: con almeno tre prezzi accettati o pagati, i confronti usano i tuoi.</p><div class="filtri" style="margin:14px 0"><label>Cerca<span class="in"><input class="t" id="pzQ" type="search" placeholder="Es. parquet, bagno, punto luce" autocomplete="off"></span></label><label class="chk"><input type="checkbox" id="pzN"> Solo con prezzi nostri</label></div><p class="note" id="pzC"></p><div class="pzH" aria-hidden="true"><span>Lavorazione</span><span>Mercato</span><span>Nostro medio</span><span>Nostro ultimo</span></div><div id="pzL"></div></div></section></div>
-<dialog id="dPr"></dialog>
+<dialog id="dPr"></dialog><dialog id="dSc"></dialog>
 <div class="view" data-view="anagrafica" id="vAnag" hidden><section class="band"><div class="wrap"><h2>Anagrafica</h2><p class="sub">Persone e società che comprano o fanno offerte. Sceglile poi in ogni immobile. Li vedono solo i soci.</p><div class="bar" style="margin:14px 0"><button type="button" class="btn pri2" id="anNuova">+ Nuova persona o società</button></div><div id="anL"></div></div></section></div>
 <dialog id="dAn"></dialog><dialog id="dVis"></dialog><dialog id="dIva"></dialog><dialog id="dSp"></dialog>
 <div class="view" data-view="occasioni" id="vOcc" hidden></div>
@@ -742,7 +751,7 @@ function calcA(p){
 }
 
 const n0=v=>+v||0;
-const SETKEY="immobili-impostazioni-v1";let SET={sogliaA:5,sogliaV:20,ivaDetr:false,scontoAff:20};
+const SETKEY="immobili-impostazioni-v1";let SET={sogliaA:5,sogliaV:20,ivaDetr:false,scontoAff:20,foi:5.2};
 try{SET={...SET,...JSON.parse(localStorage.getItem(SETKEY)||"{}")}}catch(e){}
 function calcV(p){
  const inv=CATK.reduce((a,k)=>a+n0(p[k]),0);
@@ -935,7 +944,7 @@ function openMerge(){const el=$("mPanel"),vs=visibili().filter(p=>!p.esempio);el
    id:uid(),nome:$("m_nome").value||"Progetto unito",sub:ps.map(p=>p.sub).filter(Boolean).join(" + "),mq:sumT("mq"),mq2:sumT("mq2"),vani:sumT("vani"),rendita:sumT("rendita"),
    descrizione:"Progetto che unisce "+ps.map(p=>p.nome).join(" e ")+". Dati catastali e metrature da aggiornare con il nuovo progetto.",
    note:ps.map(p=>p.note?"Da «"+p.nome+"»: "+p.note:"").filter(Boolean).join("\n\n"),
-   prev:ps.flatMap(p=>(p.prev||[]).map(v=>({...v,id:uid(),lavoro:v.stima?v.lavoro:v.lavoro+" («"+p.nome+"»)"}))).filter((v,i,l)=>!v.stima||l.findIndex(x=>x.stima)===i),voci:ps.flatMap(p=>(p.voci||[]).filter(v=>v.auto!=="lavori").map(v=>({id:uid(),data:v.data,desc:v.desc+" («"+p.nome+"»)",cat:v.cat,importo:v.importo,rif:rifDi(v),da:p.id}))),
+   prev:ps.flatMap(p=>(p.prev||[]).map(v=>({...v,id:uid(),lavoro:v.stima?v.lavoro:v.lavoro+" («"+p.nome+"»)"}))).filter((v,i,l)=>!v.stima||l.findIndex(x=>x.stima)===i),scad:ps.flatMap(p=>(p.scad||[]).map(s=>({...s,id:uid()}))),voci:ps.flatMap(p=>(p.voci||[]).filter(v=>v.auto!=="lavori").map(v=>({id:uid(),data:v.data,desc:v.desc+" («"+p.nome+"»)",cat:v.cat,importo:v.importo,rif:rifDi(v),da:p.id}))),
    fusoDa:ids,t:Date.now(),creato:Date.now()};
   syncVoci(np);ps.forEach(p=>{p.fusoIn=np.id;p.t=Date.now();save(p)});list.push(np);save(np);el.classList.add("hide");select(np);apri(np);};}
 function unmerge(id){const np=list.find(p=>p.id===id);if(!np)return;const orig=list.filter(p=>p.fusoIn===id);
@@ -952,7 +961,7 @@ function openSplit(){const el=$("mPanel"),p=cur;el.classList.remove("hide");
  $("s_ok").onclick=()=>{const m=[...$("s_units").querySelectorAll("input.u")].map(i=>parse(i.value)),sm=m.reduce((a,b)=>a+b,0);if(!sm||m.some(x=>!x)){$("s_msg").textContent="Metti i m² di ogni unità.";return}
   migraVoci(p);const kids=m.map((q,i)=>{const sh=q/sm;const k={...p,id:uid(),nome:p.nome+" – unità "+(i+1),mq:numTxt(q),mq2:"",sub:"da definire",vani:"",rendita:"",fusoDa:undefined,fusoIn:undefined,divisoIn:undefined,
    voci:(p.voci||[]).map(v=>({id:uid(),data:v.data,desc:v.desc+" (quota "+(sh*100).toLocaleString("it-IT",{maximumFractionDigits:1})+"%)",cat:v.cat,importo:Math.round(n0(v.importo)*sh*100)/100,rif:rifDi(v),da:p.id})),
-   divisoDa:p.id,descrizione:"Unità "+(i+1)+" ricavata da «"+p.nome+"». Dati catastali da aggiornare.",t:Date.now(),creato:Date.now()+i};for(const x of ["fusoDa","fusoIn","divisoIn","prev","lavDi"])delete k[x];syncVoci(k);return k});
+   divisoDa:p.id,descrizione:"Unità "+(i+1)+" ricavata da «"+p.nome+"». Dati catastali da aggiornare.",t:Date.now(),creato:Date.now()+i};for(const x of ["fusoDa","fusoIn","divisoIn","prev","lavDi","con","inc","scad","fatte"])delete k[x];syncVoci(k);return k});
   p.divisoIn=kids.map(k=>k.id);p.t=Date.now();save(p);kids.forEach(k=>{list.push(k);save(k)});el.classList.add("hide");select(kids[0]);location.hash="#gestione";};}
 function unsplit(id){const p=list.find(x=>x.id===id);if(!p)return;for(const kid of p.divisoIn.map(i=>list.find(x=>x.id===i)).filter(Boolean)){list.splice(list.indexOf(kid),1);remove(kid)}delete p.divisoIn;p.t=Date.now();save(p);select(p);}
 $("merge").onclick=openMerge;$("split").onclick=openSplit;
@@ -1006,7 +1015,7 @@ $("form").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="as
  cur.t=Date.now();renderRes();if(k!=="nome")renderProps();save(cur);});
 $("form").addEventListener("focusout",e=>{const k=e.target.dataset.k;if(k&&k!=="nome"&&k!=="asc"&&!TXT.has(k))e.target.value=numTxt(cur[k]);});
 $("add").onclick=()=>{const p=blank();p.stato=suInv()?"valutazione":"acquistato";list=list.filter(x=>!x.esempio);list.push(p);select(p);save(p);location.hash=via(p.id,"dati");setTimeout(()=>{$("f_nome").focus();$("f_nome").select()},60);};
-$("dup").onclick=()=>{const p={...cur,id:uid(),nome:cur.nome+" (copia)",t:Date.now(),creato:Date.now(),voci:(cur.voci||[]).map(v=>{const c={...v,id:uid(),rif:rifDi(v)};delete c.sid;delete c.gid;delete c.tot;delete c.ids;delete c.crit;return c})};for(const x of ["esempio","fusoDa","fusoIn","divisoIn","divisoDa"])delete p[x];list.push(p);select(p);save(p);apri(p,"dati");};
+$("dup").onclick=()=>{const p={...cur,id:uid(),nome:cur.nome+" (copia)",t:Date.now(),creato:Date.now(),voci:(cur.voci||[]).map(v=>{const c={...v,id:uid(),rif:rifDi(v)};delete c.sid;delete c.gid;delete c.tot;delete c.ids;delete c.crit;return c})};for(const x of ["esempio","fusoDa","fusoIn","divisoIn","divisoDa","con","inc","scad","fatte"])delete p[x];list.push(p);select(p);save(p);apri(p,"dati");};
 $("del").onclick=()=>{if(cur.fusoDa&&list.some(p=>p.fusoIn===cur.id)){unmerge(cur.id);return}
  const i=list.indexOf(cur);lastDeleted={p:cur,i};list.splice(i,1);remove(lastDeleted.p);{const c=(lastDeleted.p.voci||[]).filter(v=>v.gid);for(const v of c){const ids=v.ids.filter(x=>x!==lastDeleted.p.id&&list.some(q=>q.id===x));if(ids.length)applyCom({...comG(v),ids})}}
  if(!list.length){const n=blank();list.push(n);save(n)}
@@ -1042,7 +1051,7 @@ Rispondi solo con JSON in italiano semplice: {"zona":"","microzona":"","vendita_
  aiBusy=false;$("bAi").disabled=false});
 
 // ordine: elenco dei progetti (#gestione) e pagina di un progetto (#progetto/<id>/<parte>)
-const PARTI=["riepilogo","spese","lavori","documenti","dati","conti"];
+const PARTI=["riepilogo","spese","lavori","affitto","documenti","dati","conti"];
 // in Gestione solo acquistati e compromessi; il resto sta nei probabili investimenti (#investimenti)
 const STATI={valutazione:"In valutazione",offerta:"Offerta fatta",compromesso:"Compromesso firmato",acquistato:"Acquistato"};
 const statoDi=p=>STATI[p.stato]?p.stato:/in corso/i.test(p.dataAcq||"")?"valutazione":"acquistato";
@@ -1068,7 +1077,7 @@ $("usi").onclick=e=>{const b=e.target.closest("[data-u]");if(b){FI.uso=b.dataset
 $("fi_q").oninput=e=>{FI.q=e.target.value.trim();elenco()};$("fi_st").onchange=e=>{FI.stato=e.target.value;elenco()};$("fi_chi").onchange=e=>{FI.chi=e.target.value;elenco()};
 $("fi_no").onclick=()=>{Object.assign(FI,{q:"",uso:"*",stato:"",chi:""});$("fi_q").value=$("fi_st").value=$("fi_chi").value="";elenco()};
 let statiDi="";
-function elenco(){if(rotta()||rottaOp())return;const inv=suInv(),tut=suTutti(),v=visibili().filter(p=>!p.esempio&&(tut||daValutare(p)===inv));
+function elenco(){casa();if(rotta()||rottaOp())return;const inv=suInv(),tut=suTutti(),v=visibili().filter(p=>!p.esempio&&(tut||daValutare(p)===inv));
  {const S=tut?Object.keys(STATI):inv?["valutazione","offerta"]:["compromesso","acquistato"],k=S.join();if(k!==statiDi){statiDi=k;$("fi_st").innerHTML='<option value="">Tutti</option>'+S.map(s=>`<option value="${s}">${STATI[s]}</option>`).join("");if(!S.includes(FI.stato))FI.stato="";$("fi_st").value=FI.stato}}
  $("elT").textContent=tut?"Tutti gli immobili":inv?"Probabili investimenti":"Gestione immobiliare";
  $("elS").textContent=tut?"Quelli in gestione e quelli che stai valutando. Clicca una riga per aprirla.":inv?"Gli immobili che stai valutando. Quando firmi il compromesso, cambia lo stato: passa in Gestione con tutti i suoi dati.":"Gli immobili acquistati e quelli con il compromesso firmato. Clicca una riga per aprirlo.";
@@ -1094,7 +1103,7 @@ function pagina(){const p=cur,a=inAcq(p),mq=mqOf(p),r=rotta();$("pNome").textCon
  $("pagTot").innerHTML=a?`Già pagato <b>${eur2(G)}</b> · ancora da pagare <b>${eur2(Math.max(0,T-G))}</b>`:"";
  {const f=list.filter(q=>q.fusoIn===p.id||q.id===p.divisoDa).map(q=>q.id),t=x=>(x||"").toLowerCase().replace(/[\s,.]+/g," ").trim(),z=visibili().filter(q=>q.id!==p.id&&!q.esempio);
   window.__docCtx={id:p.id,ids:[p.id,...f],nomi:Object.fromEntries(z.map(q=>[q.id,q.nome||"Senza nome"])),fratelli:(t(p.indirizzo)||p.particella)?z.filter(q=>t(p.indirizzo)&&t(q.indirizzo)===t(p.indirizzo)||p.particella&&p.foglio&&q.particella===p.particella&&q.foglio===p.foglio).slice(0,5).map(q=>({id:q.id,nome:q.nome||"Senza nome"})):[]};window.__documenti?.()}
- {const u=inOp(p),o=$("opLink");o.hidden=!u.length;if(u.length){o.href=viaOp(opK(p));o.textContent=`Fa parte di ${opNome(u)}${u.length>1?`, ${u.length} immobili`:""}: spese in comune ›`}}$("f_offerta").readOnly=(p.voci||[]).some(v=>v.cat==="prezzo"&&v.gid);imposte();ricOut();gruppo();valore();lavori();if(!$("cfOut").contains(document.activeElement)||!document.activeElement.matches("input"))confronto();zonaDetto();const m=p.esempio?[]:missing(p);$("todo").innerHTML=m.length?"Da completare: "+m.map(x=>`<button type="button" data-vai="${DOVE[x]||"conti"}">${esc(x)}</button>`).join(" "):"";}
+ {const u=inOp(p),o=$("opLink");o.hidden=!u.length;if(u.length){o.href=viaOp(opK(p));o.textContent=`Fa parte di ${opNome(u)}${u.length>1?`, ${u.length} immobili`:""}: spese in comune ›`}}$("f_offerta").readOnly=(p.voci||[]).some(v=>v.cat==="prezzo"&&v.gid);imposte();ricOut();gruppo();valore();lavori();contratto();scadP();if(!$("cfOut").contains(document.activeElement)||!document.activeElement.matches("input"))confronto();zonaDetto();const m=p.esempio?[]:missing(p);$("todo").innerHTML=m.length?"Da completare: "+m.map(x=>`<button type="button" data-vai="${DOVE[x]||"conti"}">${esc(x)}</button>`).join(" "):"";}
 let vista="";
 // posizione di ogni elenco: tornando indietro si riparte da dove si era
 const POS={},chiave=()=>suTutti()?"#tutti":location.hash;try{history.scrollRestoration="manual"}catch(e){}
@@ -1141,6 +1150,85 @@ function openPiu(){const el=$("mPanel");el.classList.remove("hide");
   el.classList.add("hide");const inv=daValutare(ps[0]);select(ps[0]);location.hash=inv?"#investimenti":"#gestione";scrollTo(0,0);avvisa("Creati "+ps.length+" immobili, spese divise in base ai m².")};
  if(suInv())$("q_st").value="valutazione";$("q_ind").focus();el.scrollIntoView({block:"nearest"})}
 $("piu").onclick=openPiu;
+// ---------- tempo: scadenze (p.scad, SET.scad, più quelle ricavate dai dati), contratto d'affitto (p.con), incassi (p.inc), numeri d'insieme ----------
+// date in formato aaaa-mm-gg, sempre sul giorno italiano di chi guarda
+const D2=n=>String(n).padStart(2,"0"),isoD=d=>d.getFullYear()+"-"+D2(d.getMonth()+1)+"-"+D2(d.getDate()),oggiI=()=>isoD(new Date()),dI=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null},daTx=s=>{const m=/(\d{1,2})\D(\d{1,2})\D(\d{4})/.exec(s||"");return m&&+m[2]<13&&+m[1]<32?`${m[3]}-${D2(m[2])}-${D2(m[1])}`:""};
+const piuG=(s,g)=>{const d=dI(s);d.setDate(d.getDate()+g);return isoD(d)},piuM=(s,n)=>{const d=dI(s),g=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(g,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return isoD(x)};
+const itD=s=>{const d=dI(s);return d?d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:d.getFullYear()===new Date().getFullYear()?undefined:"numeric"}):""},MESI="gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split(" "),itM=m=>MESI[+m.slice(5)-1]+" "+m.slice(0,4),tra=s=>Math.round((dI(s)-dI(oggiI()))/864e5),traT=n=>n<0?(n===-1?"da ieri":`da ${-n} giorni`):n===0?"oggi":n===1?"domani":`tra ${n} giorni`;
+const RIP={"":"Una volta sola",1:"Ogni mese",3:"Ogni 3 mesi",6:"Ogni 6 mesi",12:"Ogni anno"},TIPI={libero:"Canone libero (4+4)",concordato:"Canone concordato",transitorio:"Transitorio",altro:"Altro contratto"};
+const primaDopo=(d,rip,f)=>{let k=0,x=d;while(f&&x<=f&&k<600)x=piuM(d,++k*rip);return x};
+// anniversari del contratto dopo l'inizio e prima della fine
+const anniv=c=>{const o=[];if(c&&c.inizio)for(let i=1;i<30;i++){const d=piuM(c.inizio,12*i);if(c.fine&&d>c.fine)break;o.push(d)}return o};
+function scadDi(p){const o=[],n=p.nome||"Senza nome",f=p.fatte||{},add=(k,d,t,x={})=>{if(d&&!f[k])o.push({k,d,t,p,dove:n,vai:x.vai||via(p.id),nota:x.nota||"",rip:0})};
+ for(const s of p.scad||[]){const d=s.rip?primaDopo(s.d,+s.rip,s.fat):s.fat?"":s.d;if(d)o.push({k:s.id,d,t:s.t,p,dove:n,vai:via(p.id),mia:s,rip:+s.rip||0,nota:""})}
+ if(statoDi(p)==="compromesso")add("rogito:"+daTx(p.dataRog),daTx(p.dataRog),"Rogito",{nota:p.cond?"Prima serve: "+p.cond:""});
+ const c=p.con;if(c&&dOf(p)==="affitto"&&c.inizio){const v=via(p.id,"affitto"),lim=piuG(oggiI(),-120);
+  if(!c.reg)add("reg",piuG(c.firma&&c.firma<c.inizio?c.firma:c.inizio,30),"Registrare il contratto d'affitto",{vai:v,nota:"30 giorni dalla firma, o dall'inizio se viene prima"});
+  for(const a of anniv(c)){if(a<lim)continue;if(c.reg&&!c.ced&&!c.unica&&(!c.fine||a<c.fine))add("ann:"+a,piuG(a,29),"Imposta di registro annuale del contratto",{vai:v,nota:"entro 30 giorni dalla fine dell'annualità"});if(n0(c.istat)&&!c.ced&&(!c.fine||a<c.fine))add("istat:"+a,a,"Aumento ISTAT del canone",{vai:v,nota:"se è scritto nel contratto"})}
+  if(c.fine){if(["libero","concordato"].includes(c.tipo)&&piuM(c.inizio,30)<c.fine)add("disd:"+c.fine,piuM(c.fine,-6),"Decidere se rinnovare l'affitto",{vai:v,nota:"la disdetta di solito va mandata almeno 6 mesi prima: controlla il contratto"});add("fine:"+c.fine,c.fine,"Finisce il contratto d'affitto",{vai:v})}}
+ return o}
+// IMU: una riga sola per tutti gli immobili acquistati
+function scadTutte(){const l=visibili().filter(p=>!p.esempio&&p.asse!=="altri"),o=l.flatMap(scadDi),A=l.filter(p=>statoDi(p)==="acquistato"),f=SET.fatte||{};
+ if(A.length){const y=new Date().getFullYear();let n=0;for(const[a,m,t]of [[y,"06-16","acconto"],[y,"12-16","saldo"],[y+1,"06-16","acconto"],[y+1,"12-16","saldo"]]){let d=`${a}-${m}`;const g=dI(d).getDay();d=piuG(d,g===6?2:g===0?1:0);const k="imu:"+a+t;if(d>=piuG(oggiI(),-7)&&!f[k]&&n++<2)o.push({k,d,t:`IMU ${a}, ${t}`,p:null,dove:A.length===1?A[0].nome:A.length+" immobili acquistati",vai:"#gestione",nota:"chiedi al commercialista l'importo e le esenzioni",rip:0})}}
+ for(const s of SET.scad||[]){const d=s.rip?primaDopo(s.d,+s.rip,s.fat):s.fat?"":s.d;if(d)o.push({k:s.id,d,t:s.t,p:null,dove:"Generale",vai:"",mia:s,rip:+s.rip||0,nota:""})}
+ return o.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+function salvaSET(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}if(db&&uidUser)db.doc("data/users/"+uidUser+"/lists/impostazioni/generali").set({...SET}).catch(()=>avvisa("Non salvato online: riprova."))}
+const salvaP=p=>{p.t=Date.now();save(p)};
+function fattaSc(s){coK="";if(s.mia){s.mia.fat=s.d}else if(s.p){(s.p.fatte=s.p.fatte||{})[s.k]=1;if(s.k==="reg")s.p.con.reg=oggiI()}else(SET.fatte=SET.fatte||{})[s.k]=1;s.p?salvaP(s.p):salvaSET();tempo();avvisa("Segnata come fatta.")}
+const chS=s=>(s.p?s.p.id:"g")+"|"+s.k,rigaSc=(s,con)=>{const n=tra(s.d);return `<div class="scR"><span class="scD ${n<0?"no":n<=14?"mid":""}"><b>${esc(itD(s.d))}</b><small>${traT(n)}</small></span><div><b>${esc(s.t)}</b><small>${con?(s.vai?`<a href="${esc(s.vai)}">${esc(s.dove)}</a>`:esc(s.dove)):""}${con&&s.nota?" · ":""}${esc(s.nota)}${s.rip?" · "+RIP[s.rip].toLowerCase():""}</small></div><span class="bar"><button type="button" class="btn" data-sf="${esc(chS(s))}">Fatta</button><button type="button" class="btn" data-si="${esc(chS(s))}" title="Mettila nel calendario del telefono o del computer">Calendario</button>${s.mia?`<button type="button" class="btn" data-sm="${esc(chS(s))}">Modifica</button>`:""}</span></div>`};
+// file per il calendario: avviso alle 9 di una settimana prima e del giorno prima
+function ics(l){const T=s=>String(s).replace(/[\\;,]/g,"\\$&").replace(/\n/g,"\\n"),c=s=>s.replace(/-/g,""),z=new Date().toISOString().replace(/[-:]|\.\d+/g,""),fo=r=>{const b=[];let x=r;while(new TextEncoder().encode(x).length>73){let i=70;while(new TextEncoder().encode(x.slice(0,i)).length>73)i--;b.push(x.slice(0,i));x=" "+x.slice(i)}b.push(x);return b.join("\r\n")};
+ const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gestionale immobili//IT","CALSCALE:GREGORIAN",...l.flatMap(s=>["BEGIN:VEVENT","UID:"+c(chS(s)).replace(/[^\w]/g,"")+"@gestionale-immobili","DTSTAMP:"+z,"DTSTART;VALUE=DATE:"+c(s.d),"DTEND;VALUE=DATE:"+c(piuG(s.d,1)),"SUMMARY:"+T(s.t+" - "+s.dove),...(s.nota?["DESCRIPTION:"+T(s.nota)]:[]),...(s.rip?["RRULE:FREQ=MONTHLY;INTERVAL="+s.rip]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+T(s.t),"TRIGGER:-P6DT15H","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+T(s.t),"TRIGGER:-PT15H","END:VALARM","END:VEVENT"]),"END:VCALENDAR"].map(fo).join("\r\n")+"\r\n";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar;charset=utf-8"}));a.download="scadenze-immobili.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3e4);avvisa("Apri il file scaricato: il calendario ti chiede di aggiungere le date, con l'avviso una settimana e un giorno prima.")}
+function schedaS(p,v){const d=$("dSc"),x=v||{},l=visibili().filter(q=>!q.esempio);d.innerHTML=`<h3>${v?"Modifica scadenza":"Nuova scadenza"}</h3><div class="fields"><label class="wide">Che cosa scade<span class="in"><input class="t" id="sc_t" maxlength="120" list="sc_l" value="${esc(x.t||"")}" placeholder="Es. assicurazione"></span><datalist id="sc_l">${["Assicurazione","Rata del mutuo","Caparra da versare","Rogito","Rata condominiale","Asta","Revisione caldaia","Risposta all'offerta"].map(t=>`<option>${esc(t)}</option>`).join("")}</datalist></label><label>Quando<span class="in"><input class="t" type="date" id="sc_d" value="${esc(x.d||"")}"></span></label><label>Si ripete?<select class="sel" id="sc_r">${["","1","3","6","12"].map(k=>`<option value="${k}"${String(x.rip||"")===k?" selected":""}>${RIP[k]}</option>`).join("")}</select></label>${v?"":`<label class="wide">Per quale immobile<select class="sel" id="sc_p"><option value="">Generale, non di un immobile</option>${l.map(q=>`<option value="${esc(q.id)}"${p===q?" selected":""}>${esc(q.nome||"Senza nome")}</option>`).join("")}</select></label>`}</div><p class="todo" id="sc_e" role="alert"></p><div class="bar" style="margin-top:14px"><button type="button" class="btn pri2" id="sc_ok">Salva</button><button type="button" class="btn" id="sc_no">Annulla</button>${v?'<button type="button" class="btn" id="sc_x" style="margin-left:auto">Elimina</button>':""}</div>`;
+ const dove=()=>v?p:list.find(q=>q.id===$("sc_p").value)||null,fine=q=>{q?salvaP(q):salvaSET();d.close();tempo()};$("sc_no").onclick=()=>d.close();
+ $("sc_ok").onclick=()=>{const t=$("sc_t").value.trim(),g=$("sc_d").value;if(!t||!dI(g)){$("sc_e").textContent="Scrivi che cosa scade e la data.";return}const q=dove(),o=q||SET;o.scad=o.scad||[];const n={id:x.id||uid(),t,d:g,rip:$("sc_r").value};if(v&&x.fat&&n.d===x.d&&n.rip)n.fat=x.fat;if(v)o.scad=o.scad.map(s=>s.id===x.id?n:s);else o.scad.push(n);fine(q)};
+ if(v)$("sc_x").onclick=()=>{const o=p||SET;o.scad=o.scad.filter(s=>s.id!==x.id);fine(p)};d.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sf],[data-si],[data-sm],[data-sn],[data-st2]");if(!b)return;if(b.dataset.sn!==undefined)return schedaS(b.dataset.sn?cur:null);if(b.dataset.st2!==undefined)return ics(scadTutte());const k=b.dataset.sf||b.dataset.si||b.dataset.sm,s=scadTutte().find(x=>chS(x)===k);if(!s)return;b.dataset.sf?fattaSc(s):b.dataset.si?ics([s]):schedaS(s.p,s.mia)});
+// ---------- incassi: p.inc {"2027-01":{imp,data}}; il canone di un mese passato resta quello di allora (con.storico) ----------
+const canoneDi=(p,m)=>{const s=(p.con?.storico||[]).filter(x=>m<=x.fino).sort((a,b)=>a.fino<b.fino?-1:1)[0];return s?s.imp:n0(p.affitto)};
+function mesiAff(p){const c=p.con;if(!c||dOf(p)!=="affitto"||inAcq(p)||!n0(p.affitto)||!c.inizio)return[];const o=oggiI(),da=[c.inizio.slice(0,7),c.da||c.inizio.slice(0,7)].sort()[1],a=[o.slice(0,7),(c.fine||"9999-12").slice(0,7)].sort()[0],l=[];
+ for(let m=da+"-01";m.slice(0,7)<=a&&l.length<240;m=piuM(m,1)){const k=m.slice(0,7),gg=new Date(+k.slice(0,4),+k.slice(5),0).getDate(),scade=k+"-"+D2(Math.min(gg,n0(c.giorno)||5)),i=(p.inc||{})[k],av=n0(canoneDi(p,k)),av2=n0(i&&i.imp);l.push({k,scade,av,inc:av2,data:i&&i.data,manca:Math.max(0,r2(av-av2)),tardi:scade<o&&av-av2>.5})}return l}
+const inRitardo=()=>visibili().filter(p=>!p.esempio&&p.asse!=="altri").map(p=>({p,l:mesiAff(p).filter(m=>m.tardi)})).filter(x=>x.l.length);
+function solleciti(p){const l=mesiAff(p).filter(m=>m.tardi),t=l.reduce((a,m)=>a+m.manca,0);return `Buongiorno${p.con.inq?" "+p.con.inq:""},\nle ricordo che per l'affitto di ${p.indirizzo||p.nome} risulta ancora da versare ${eur2(t)} (${l.map(m=>itM(m.k)).join(", ")}).\nLe chiedo di provvedere appena possibile. Se ha già pagato, mi mandi per favore la ricevuta.\nGrazie`}
+const copia=async t=>{try{await navigator.clipboard.writeText(t);avvisa("Testo copiato: incollalo nel messaggio all'inquilino.")}catch(e){const d=$("dSc");d.innerHTML=`<h3>Testo del sollecito</h3><textarea class="sel" rows="8" style="width:100%;height:auto;padding:12px" readonly>${esc(t)}</textarea><div class="bar" style="margin-top:12px"><button type="button" class="btn" onclick="this.closest('dialog').close()">Chiudi</button></div>`;d.showModal();d.querySelector("textarea").select()}};
+let coK="";
+function contratto(){const p=cur,e=$("boxCon"),on=dOf(p)==="affitto";$("sezAff").hidden=!on;if(!on){e.innerHTML="";coK="";return}if(rotta()?.sez!=="affitto"){coK="";return}
+ if(coK!==p.id){coK=p.id;const c=p.con||{},s=(k,o,v)=>`<select class="sel" data-co="${k}">${o.map(([a,b])=>`<option value="${a}"${String(v??"")===String(a)?" selected":""}>${esc(b)}</option>`).join("")}</select>`,dt=(k,l)=>`<label>${l}<span class="in"><input class="t" type="date" data-co="${k}" value="${esc(c[k]||"")}"></span></label>`,soc=p.chi==="societa"||/s\.?\s?r\.?\s?l/i.test(p.acquirente||"");
+  e.innerHTML=`<fieldset><legend>Contratto d'affitto</legend>${inAcq(p)?'<p class="lgA">Gli incassi si contano dal rogito: per ora puoi preparare il contratto.</p>':""}<div class="fields"><label>Inquilino<span class="in"><input class="t" data-co="inq" maxlength="100" value="${esc(c.inq||"")}"></span></label><label>Affitto al mese<span class="in"><input data-co="affitto" inputmode="decimal" value="${numTxt(n0(p.affitto))}"><span>€</span></span></label><label>Entro il giorno<span class="in"><input data-co="giorno" inputmode="numeric" value="${c.giorno||5}"><span>del mese</span></span></label><label>Tipo di contratto${s("tipo",[["","Scegli"],...Object.entries(TIPI)],c.tipo)}</label>${dt("firma","Firmato il")}${dt("inizio","Inizia il")}${dt("fine","Finisce il")}${dt("reg","Registrato il")}<label>Segna gli incassi da<span class="in"><input class="t" type="month" data-co="da" value="${esc(c.da||"")}"></span></label><label>Aumento ISTAT${s("istat",[["","Non previsto"],["75","75% della variazione"],["100","100% della variazione"]],c.istat)}</label></div>${soc?"":`<label class="chk"><input type="checkbox" data-co="ced"${c.ced?" checked":""}> Cedolare secca (solo se affitta una persona fisica)</label>`}<label class="chk"><input type="checkbox" data-co="unica"${c.unica?" checked":""}> Imposta di registro già pagata per tutta la durata</label></fieldset><div id="coI"></div>`}
+ const c=p.con||{},l=mesiAff(p),R=l.filter(m=>m.tardi),y=oggiI().slice(0,4),Y=l.filter(m=>m.k.startsWith(y)),A=n0(c.istat)&&!c.ced?anniv(c).find(a=>a>=piuG(oggiI(),-60)&&!(p.fatte||{})["istat:"+a]&&(!c.fine||a<c.fine)):"",foi=n0(SET.foi),au=foi*n0(c.istat)/100,nu=r2(n0(p.affitto)*(1+au/100));
+ $("coI").innerHTML=(A&&n0(p.affitto)&&foi?`<fieldset style="margin-top:16px"><legend>Aumento ISTAT</legend><p style="margin:0">Dal <b>${itD(A)}</b> puoi chiedere fino a <b>${eur2(nu)}</b> al mese, cioè ${eur2(nu-n0(p.affitto))} in più (${au.toLocaleString("it-IT",{maximumFractionDigits:2})}%).</p><p class="note">Solo se è scritto nel contratto, e con il mese dell'indice indicato lì. Variazione usata: ${foi.toLocaleString("it-IT")}% in un anno, <a href="https://www.istat.it/notizia/indice-dei-prezzi-per-le-rivalutazioni-monetarie/" target="_blank" rel="noopener">Istat</a>, novembre 2026 se non l'hai cambiata in Impostazioni.</p><button type="button" class="btn" data-ia="${A}">Applica il nuovo canone da ${itM(A.slice(0,7))}</button></fieldset>`:"")
+ +`<fieldset style="margin-top:16px"><legend>Incassi</legend>${l.length?`<p style="margin:0 0 6px">Nel ${y}: incassati <b>${eur(Y.reduce((a,m)=>a+m.inc,0))}</b> su ${eur(Y.reduce((a,m)=>a+m.av,0))}.${R.length?` <span class="manca">In ritardo ${eur(R.reduce((a,m)=>a+m.manca,0))}.</span> <button type="button" class="btn" data-sol="${esc(p.id)}">Copia il sollecito</button>`:""}</p>${[...l].reverse().map(m=>`<div class="scR"><span class="scD ${m.manca?m.tardi?"no":"":"ok"}"><b>${itM(m.k)}</b><small>${m.manca?m.inc?"manca "+eur2(m.manca):m.tardi?"in ritardo":"entro il "+(+m.scade.slice(8)):"incassato"+(m.data?" il "+itD(m.data):"")}</small></span><div>${eur2(m.av)}</div><span class="bar"><span class="in" style="max-width:130px"><input data-ii="${m.k}" inputmode="decimal" aria-label="Incassato a ${itM(m.k)}" value="${numTxt(m.inc)}" placeholder="Incassato"><span>€</span></span>${m.manca?`<button type="button" class="btn" data-ip="${m.k}">Tutto incassato</button>`:""}</span></div>`).join("")}`:`<p class="note" style="margin:0">${inAcq(p)?"Dopo il rogito, qui segni gli affitti incassati mese per mese.":c.inizio>oggiI()?"Il contratto non è ancora iniziato.":"Scrivi affitto e data di inizio: qui comparirà un mese per riga, da segnare quando l'inquilino paga."}</p>`}</fieldset>`}
+$("boxCon").addEventListener("input",e=>{if(e.target.dataset.ii)e.stopPropagation()});
+$("boxCon").addEventListener("change",e=>{const t=e.target,k=t.dataset.co,i=t.dataset.ii,p=cur;if(!k&&!i)return;e.stopPropagation();
+ if(i){const x=parse(t.value);p.inc=p.inc||{};if(x)p.inc[i]={imp:x,data:p.inc[i]?.data||oggiI()};else delete p.inc[i]}
+ else if(k==="affitto"){p.affitto=parse(t.value);t.value=numTxt(p.affitto);$("f_affitto").value=t.value}
+ else{const c=p.con=p.con||{giorno:5};const v=t.type==="checkbox"?t.checked:k==="giorno"?Math.min(31,Math.max(1,Math.round(parse(t.value))||5)):t.value.trim();if(v===""||v===false)delete c[k];else c[k]=v;
+  // un contratto già in corso: si parte da questo mese, senza segnare come non pagati i mesi vecchi
+  if(k==="inizio"&&v&&!c.da){c.da=[v,oggiI()].sort()[1].slice(0,7);const d=$("boxCon").querySelector("[data-co=da]");d.value=c.da}if(k==="inizio"&&v&&v<=oggiI()&&!p.attivo){p.attivo=true;$("f_attA").checked=true}}
+ changed()});
+$("boxCon").addEventListener("click",e=>{const b=e.target.closest("[data-ip],[data-ia]");if(!b)return;const p=cur;if(b.dataset.ip){(p.inc=p.inc||{})[b.dataset.ip]={imp:canoneDi(p,b.dataset.ip),data:oggiI()}}else{const a=b.dataset.ia,c=p.con,pr=piuM(a.slice(0,7)+"-01",-1).slice(0,7);(c.storico=c.storico||[]).push({fino:pr,imp:n0(p.affitto)});p.affitto=r2(n0(p.affitto)*(1+n0(SET.foi)*n0(c.istat)/1e4));(p.fatte=p.fatte||{})["istat:"+a]=1;$("f_affitto").value=numTxt(p.affitto);$("boxCon").querySelector("[data-co=affitto]").value=numTxt(p.affitto)}changed()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sol]");if(b)copia(solleciti(list.find(p=>p.id===b.dataset.sol)))});
+// ---------- numeri d'insieme in cima a «Tutti gli immobili», solo la nostra parte ----------
+let casaT=false;
+function casa(){const e=$("casa");e.hidden=!suTutti()||!uidUser;if(e.hidden)return;const L=visibili().filter(p=>!p.esempio&&p.asse!=="altri"),G=L.filter(p=>!daValutare(p)),k=p=>{const q=nostraDi(p);return q>0?q:0};if(!L.length){e.hidden=true;return}
+ const S=(l,f)=>l.reduce((a,p)=>a+f(p)*k(p),0),inv=S(G,p=>calc(p).inv),pag=S(G,totPagV),senzaQ=G.filter(p=>!k(p)).length;
+ const V=G.filter(p=>dOf(p)==="vendita"),vOk=V.filter(p=>p.prezzo&&calcV(p).V&&!p.lavoriDa),AF=G.filter(p=>["affitto","bb"].includes(dOf(p))),aOk=AF.filter(p=>p.prezzo&&rende(p)),ut=S(vOk,p=>calcV(p).netto),ua=S(aOk,p=>calc(p).utile),nd=G.filter(p=>!dOf(p)).length,inc=V.length-vOk.length+AF.length-aOk.length+nd;
+ const B=G.filter(p=>!inAcq(p)),val=B.map(p=>[p,valoreOggi(p)]),ok=val.filter(x=>!x[1].no),vm=ok.reduce((a,[p,v])=>a+v.m*k(p),0),vc=ok.reduce((a,[p,v])=>a+v.cassa*k(p),0),no=val.length-ok.length;
+ const m=oggiI().slice(0,7),M=AF.map(p=>[p,mesiAff(p).find(x=>x.k===m)]).filter(x=>x[1]),at=M.reduce((a,[p,x])=>a+x.av*k(p),0),ic=M.reduce((a,[p,x])=>a+x.inc*k(p),0),R=inRitardo();
+ const q=(n,s,pl)=>n===1?"1 "+s:n+" "+pl,K=[["Soldi già messi",eur(pag),inv-pag>1?`ancora da spendere ${eur(inv-pag)}${G.some(p=>p.lavoriDa)?", più i lavori da stimare":""}`:G.some(p=>p.lavoriDa)?"manca il costo dei lavori":G.length?"tutto il previsto è speso":"nessun immobile in gestione"],
+  ["Utile previsto dalle vendite",vOk.length?eur(ut):"–",[aOk.length?`affitti: ${eur(ua)} all'anno`:"",inc?q(inc,"immobile da completare","immobili da completare"):""].filter(Boolean).join(" · ")],
+  ["Affitti di "+MESI[+m.slice(5)-1],M.length?`${eur(ic)} <small style="display:inline">su ${eur(at)}</small>`:"–",M.length?R.length?`<span class="manca">${q(R.length,"inquilino in ritardo","inquilini in ritardo")}</span>`:"nessun ritardo":"nessun affitto in corso"],
+  ["Se vendi oggi quelli acquistati",ok.length?eur(Math.round(vm/1e3)*1e3):"–",ok.length?`in cassa circa ${eur(Math.round(vc/1e3)*1e3)}${no?" · "+q(no,"senza stima","senza stima"):""}`:B.length?"mancano m² o zona":"nessun immobile acquistato"]];
+ const sc=scadTutte(),lim=piuG(oggiI(),90),vic2=sc.filter(s=>s.d<=lim),mo=casaT?sc:vic2.slice(0,6);
+ e.innerHTML=`<div class="opK">${K.map(([l,v,s])=>`<div><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join("")}</div>${senzaQ?`<p class="note">${senzaQ===1?"Un'operazione di gruppo non è contata":senzaQ+" operazioni di gruppo non sono contate"}: manca la nostra quota.</p>`:""}
+ ${R.length?`<h4 class="dg">Chi non ha pagato</h4>${R.map(({p,l})=>`<div class="scR"><span class="scD no"><b>${eur(l.reduce((a,m)=>a+m.manca,0))}</b><small>${l.length===1?itM(l[0].k):l.length+" mesi"}</small></span><div><b>${esc(p.con.inq||"Inquilino da indicare")}</b><small><a href="${esc(via(p.id,"affitto"))}">${esc(p.nome)}</a></small></div><span class="bar"><button type="button" class="btn" data-sol="${esc(p.id)}">Copia il sollecito</button></span></div>`).join("")}`:""}
+ <h4 class="dg">In scadenza</h4>${mo.map(s=>rigaSc(s,true)).join("")||`<p class="note" style="margin:6px 0">Niente nei prossimi 90 giorni.</p>`}<div class="bar" style="margin-top:12px"><button type="button" class="btn" data-sn="">+ Scadenza</button>${sc.length>mo.length||casaT?`<button type="button" class="btn" id="caT">${casaT?"Mostra solo le prossime":`Vedi tutte (${sc.length})`}</button>`:""}${sc.length?'<button type="button" class="btn" data-st2="">Metti tutte nel calendario</button>':""}</div>`;
+ if($("caT"))$("caT").onclick=()=>{casaT=!casaT;casa()}}
+// per un immobile acquistato la parte dei lavori non ancora fatturata non è spesa
+const totPagV=p=>inAcq(p)?totPag(p):calc(p).inv-(p.voci||[]).filter(v=>v.auto==="lavori").reduce((a,v)=>a+n0(v.importo),0);
+function scadP(){const l=scadDi(cur).sort((a,b)=>a.d<b.d?-1:1);$("scP").innerHTML=(l.map(s=>rigaSc(s,false)).join("")||'<p class="note" style="margin:0">Nessuna scadenza.</p>')+'<div class="bar" style="margin-top:12px"><button type="button" class="btn" data-sn="1">+ Scadenza</button></div>'}
+function tempo(){if(rotta()&&cur){scadP();contratto()}casa()}
 // ---------- lavori: p.prev [{id,lavoro,ditta,data,al,imp,righe:[{d,um,q,pu,cod,ok}],scelto,stima,note}]. Prezzi senza IVA. Il preventivo scelto entra nel costo previsto; le fatture lo consumano ----------
 const r2=x=>Math.round(x*100)/100,chL=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const impP=v=>v.righe&&v.righe.length?r2(v.righe.reduce((a,r)=>a+n0(r.q)*n0(r.pu),0)):n0(v.imp),lordoP=v=>r2(impP(v)*(1+n0(v.al)/100));
@@ -1302,7 +1390,7 @@ function piuUnita(u,n){const a=u[0],t=Date.now(),K=opK(a),c=comuni(u).filter(v=>
  list.push(...nuovi);nuovi.forEach(salvaU);for(const v of c)applyCom({...comG(v),ids:[...v.ids,...nuovi.map(p=>p.id)]});return nuovi}
 const comG=v=>({gid:v.gid,data:v.data,desc:v.desc,cat:v.cat,tot:v.tot,crit:v.crit,ids:v.ids,al:v.al,righe:v.righe,detr:v.detr,rif:v.rif,paga:v.pagaT});
 // una scheda che vale per più unità diventa tante schede; l'originale resta conservato e si può annullare
-function creaUnita(p,n){migraVoci(p);const t=Date.now(),K=opK(p),kids=Array.from({length:n},(_,i)=>{const k={...p,id:uid()+i,nome:`${opNome([p])} - app. ${i+1}`,op:K,opN:opNome([p]),unita:"",mq:"",mq2:"",sub:"",vani:"",rendita:"",pianoN:"",voci:[],divisoDa:p.id,t,creato:t+i};if(p.soci)k.soci=p.soci.map(s=>({...s}));for(const x of ["fusoDa","fusoIn","divisoIn","prev","lavDi"])delete k[x];return k});
+function creaUnita(p,n){migraVoci(p);const t=Date.now(),K=opK(p),kids=Array.from({length:n},(_,i)=>{const k={...p,id:uid()+i,nome:`${opNome([p])} - app. ${i+1}`,op:K,opN:opNome([p]),unita:"",mq:"",mq2:"",sub:"",vani:"",rendita:"",pianoN:"",voci:[],divisoDa:p.id,t,creato:t+i};if(p.soci)k.soci=p.soci.map(s=>({...s}));for(const x of ["fusoDa","fusoIn","divisoIn","prev","lavDi","con","inc","scad","fatte"])delete k[x];return k});
  const ids=kids.map(k=>k.id),vv=(p.voci||[]).filter(v=>v.auto!=="imposte"&&n0(v.importo));p.divisoIn=ids;salvaU(p);list.push(...kids);kids.forEach(k=>{syncVoci(k);salvaU(k)});
  vv.forEach((v,i)=>applyCom({gid:"g"+uid()+i,data:v.data,desc:v.desc,cat:v.cat,tot:n0(v.importo),crit:"mq",ids,al:v.al,righe:v.righe,detr:v.detr,rif:rifDi(v),paga:n0(v.pag)>=n0(v.importo)}));return kids}
 const opDis=()=>{operazione.forza=true;renderProps()};
@@ -1494,7 +1582,7 @@ function showView(){const views=[...document.querySelectorAll(".view[data-view]"
  $("mini").style.visibility=v==="gestione"?"":"hidden";}
 addEventListener("hashchange",showView);showView();
 // impostazioni
-function fillSet(){$("s_sogliaA").value=numTxt(SET.sogliaA);$("s_sogliaV").value=numTxt(SET.sogliaV);$("s_ivaDetr").value=SET.ivaDetr?"1":"";$("s_scontoAff").value=numTxt(SET.scontoAff)}
+function fillSet(){$("s_sogliaA").value=numTxt(SET.sogliaA);$("s_sogliaV").value=numTxt(SET.sogliaV);$("s_ivaDetr").value=SET.ivaDetr?"1":"";$("s_scontoAff").value=numTxt(SET.scontoAff);$("s_foi").value=numTxt(SET.foi)}
 fillSet();
 $("setForm").addEventListener("submit",e=>e.preventDefault());
 $("setForm").addEventListener("input",e=>{const k=e.target.dataset.s;if(!k)return;SET[k]=k==="ivaDetr"?e.target.value==="1":parse(e.target.value);if(k==="ivaDetr"){list.forEach(syncVoci);if(cur)ivaTot();renderProps()}
