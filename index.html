@@ -16,6 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;bo
 .msg{border-radius:10px;padding:12px;margin-top:14px;font-weight:600}.msg:empty{display:none}.msg.ok{background:var(--mist);color:var(--gd)}.msg.no{color:var(--red);border:1px solid var(--red)}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.foto{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.foto button{font-size:14px}
 .fbtn{display:flex;align-items:center;justify-content:center;min-height:54px;border:2px dashed var(--gd);border-radius:10px;color:var(--gd);font-weight:600;cursor:pointer;font-size:17px}.fbtn:focus-within{outline:3px solid var(--gd)}.fbtn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.fbtn.gr{background:var(--g);border:0;color:#fff;min-height:58px;font-size:18px}.lgF label{margin:0}
 .sp{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}.sp b.i{white-space:nowrap}.sp .az{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.sp .az button{min-height:44px;font-size:14px;padding:6px 12px}
 </style></head><body><main>
 <p id="attesa" class="note">Caricamento…</p>
@@ -27,6 +28,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;bo
  <button class="pri">Salva ed entra</button><p class="msg no" id="iMsg" role="alert"></p></form>
 <section id="app" hidden><header><span id="chi"></span><span><a href="soci.html" id="lSoci" hidden>Immobili</a> <button type="button" id="bEsci">Esci</button></span></header>
  <h1>Segna una spesa</h1>
+ <label class="fbtn gr"><span>Carica fattura o scontrino</span><input id="cFile" type="file" accept="image/*,application/pdf,.pdf,.xml,.p7m" multiple></label>
+ <p class="note">Leggo io fornitore, data e importo: tu controlli e confermi. Oppure scrivi la spesa a mano qui sotto.</p><p class="msg" id="cMsg" role="status"></p>
  <form id="fSp">
   <label>Immobile<select id="sImm" required></select></label>
   <div class="due"><label>Importo in euro<input id="sImp" inputmode="decimal" placeholder="0,00" required></label><label>Data<input id="sData" type="date" required></label></div>
@@ -37,7 +40,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;bo
   <div class="foto" id="sFoto"></div>
   <button class="pri" id="sOk">Salva la spesa</button><p class="msg" id="sMsg" role="status"></p></form>
  <h2 id="eTit">Le tue spese</h2><div id="eLista"></div></section>
-</main><script src="comune.js?v=8f345f56"></script><script>
+</main><script src="comune.js?v=8f345f56"></script><script src="leggi.js?v=300ff1ac"></script><script>
 {const $=i=>document.getElementById(i);let file=[],io=null,idSpesa=crypto.randomUUID(),occupato=0;
 const mostra=x=>{for(const i of ["attesa","fAcc","fInv","app"])$(i).hidden=i!==x};
 const oggi=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -58,7 +61,13 @@ $("fSp").onsubmit=e=>{e.preventDefault();if(occupato)return;const imp=num($("sIm
  invio(e.target,async()=>{try{await rp("spesa_crea",{p_id:idSpesa,p_immobile:$("sImm").value,p_data:$("sData").value,p_descr:$("sDesc").value,p_fornitore:$("sForn").value,p_cat:$("sCat").value,p_importo:imp,p_file:file});
   idSpesa=crypto.randomUUID();file=[];foto();for(const i of ["sImp","sDesc","sForn"])$(i).value="";msg($("sMsg"),"Spesa di "+euro(imp)+" salvata.",1);elenco()}
   catch(x){if(x.codice==="ACCESSO"){avvio();return}msg($("sMsg"),x.message)}})};
-async function elenco(){try{const l=(await rp("spese_elenco")).filter(s=>s.mia);$("eLista").innerHTML=l.length?l.map(s=>`<div class="sp"><span><b>${escH(s.descr)}</b><br><span class="note">${dataIt(s.data)} · ${escH(s.nomeImmobile||"")}${s.fornitore?" · "+escH(s.fornitore):""}</span></span><b class="i">${euro(s.importo)}</b><span class="az">${s.allegati.map((a,i)=>`<button type="button" data-a="${a.id}" data-t="${a.tipo}">Apri documento${s.allegati.length>1?" "+(i+1):""}</button>`).join("")||'<span class="note">Senza documento</span>'}${s.eliminabile?`<button type="button" data-x="${s.id}">Elimina</button>`:""}</span></div>`).join(""):'<p class="note">Non hai ancora segnato spese.</p>'}catch(x){$("eLista").innerHTML=`<p class="note">${escH(x.message)}</p>`}}
+$("cFile").onchange=e=>{const l=[...e.target.files];e.target.value="";$("cMsg").textContent="";const cats=io.ruolo==="socio"?CATS_SOCI:CATS;
+ caricaDocumenti(l,{imm:immobili.map(x=>[x.id,x.nome]),qui:$("sImm").value||(immobili.length===1?immobili[0].id:""),cats,doppione:x=>{const s=mie.find(s=>Math.abs(s.importo-x.importo)<.01&&s.data===x.data);if(s)return"Sembra già segnata: «"+s.descr+"», "+euro(s.importo)+". Spunta la casella solo se vuoi aggiungerla lo stesso."},
+ salva:async(x,f)=>{if(!(x.importo>0))throw new Error("le note di credito le inserisce un socio.");if(x.data>oggi())throw new Error("la data è nel futuro.");let y,av="";try{y=[await prepara(f)]}catch(q){y=[];av=q.message}const d=x.desc.trim()||x.forn.trim();
+  await rp("spesa_crea",{p_id:x.uid||(x.uid=crypto.randomUUID()),p_immobile:x.imm,p_data:x.data,p_descr:d,p_fornitore:x.forn.trim(),p_cat:x.cat,p_importo:x.importo,p_file:y});return av},
+ fine:(n,ko)=>{msg($("cMsg"),(n===1?"Spesa salvata.":n+" spese salvate.")+(ko.length?" Documento non allegato: "+ko.join(" "):""),1);elenco()}})};
+let immobili=[],mie=[];
+async function elenco(){try{const l=mie=(await rp("spese_elenco")).filter(s=>s.mia);$("eLista").innerHTML=l.length?l.map(s=>`<div class="sp"><span><b>${escH(s.descr)}</b><br><span class="note">${dataIt(s.data)} · ${escH(s.nomeImmobile||"")}${s.fornitore?" · "+escH(s.fornitore):""}</span></span><b class="i">${euro(s.importo)}</b><span class="az">${s.allegati.map((a,i)=>`<button type="button" data-a="${a.id}" data-t="${a.tipo}">Apri documento${s.allegati.length>1?" "+(i+1):""}</button>`).join("")||'<span class="note">Senza documento</span>'}${s.eliminabile?`<button type="button" data-x="${s.id}">Elimina</button>`:""}</span></div>`).join(""):'<p class="note">Non hai ancora segnato spese.</p>'}catch(x){$("eLista").innerHTML=`<p class="note">${escH(x.message)}</p>`}}
 $("eLista").onclick=async e=>{const a=e.target.closest("[data-a]"),x=e.target.closest("[data-x]");if(a)apriAllegato(a.dataset.a,a.dataset.t);if(x&&confirm("Elimino questa spesa?")){try{await rp("spesa_elimina",{p_id:x.dataset.x})}catch(y){alert(y.message)}elenco()}};
 async function avvio(){const m=/^#invito=([0-9a-f]{40})$/.exec(location.hash);
  if(m){codice=m[1];try{const r=await rpc("invito_info",{p_codice:codice});if(r.errore){mostra("fAcc");msg($("aMsg"),r.errore)}else{$("iTit").textContent="Ciao "+r.nome;$("iEmail").value=r.email;mostra("fInv")}}catch(x){$("attesa").textContent=x.message}return}
@@ -66,7 +75,7 @@ async function avvio(){const m=/^#invito=([0-9a-f]{40})$/.exec(location.hash);
  try{io=await rp("io")}catch(x){if(x.rete){$("attesa").textContent=x.message;mostra("attesa")}else{mostra("fAcc");msg($("aMsg"),x.message)}return}
  if(io.ruolo==="socio"&&location.hash!=="#spese"){location.replace("soci.html");return}
  $("chi").textContent=io.nome;$("lSoci").hidden=io.ruolo!=="socio";$("sCat").innerHTML=(io.ruolo==="socio"?CATS_SOCI:CATS).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");$("sData").value=oggi();$("sData").max=oggi();
- try{const l=await rp("elenco");$("sImm").innerHTML=(l.length>1?'<option value="">Scegli…</option>':"")+l.map(x=>`<option value="${escH(x.id)}">${escH(x.nome)}</option>`).join("")}catch(x){msg($("sMsg"),x.message)}
+ try{const l=immobili=await rp("elenco");$("sImm").innerHTML=(l.length>1?'<option value="">Scegli…</option>':"")+l.map(x=>`<option value="${escH(x.id)}">${escH(x.nome)}</option>`).join("")}catch(x){msg($("sMsg"),x.message)}
  mostra("app");elenco()}
 addEventListener("hashchange",()=>{if(location.hash.startsWith("#invito="))avvio()});avvio();}
 </script></body></html>

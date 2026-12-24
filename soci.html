@@ -286,6 +286,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
 @media(max-width:600px){.torna .status{font-size:12px;max-width:6.5em;overflow:hidden;text-overflow:ellipsis}}
 .agg{display:inline-flex;align-items:center;gap:9px;border:0;background:none;color:var(--ink);font:500 15px/1.35 Inter,sans-serif;text-align:left;padding:8px 0;min-height:40px;cursor:pointer}.agg i{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--mist);color:var(--gd);font:700 16px/1 Inter,sans-serif}.agg:hover{text-decoration:underline}.fatti td{padding-top:3px;padding-bottom:3px}
 .torna{padding:0 max(5vw,16px)}#progetto .big{font-size:clamp(38px,3.7vw,52px)!important;white-space:nowrap}
+.voci .ivB{justify-self:start;border:0;background:none;color:var(--mute);font:500 13px/1.4 Inter,sans-serif;padding:6px 0;min-height:32px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.voci td.d>.ivB{order:3;margin-top:-4px}.ivB.no{color:light-dark(#8a5300,#ffc46b)}#ivaTot b{color:var(--ink);font-weight:600;white-space:nowrap}label.btn.pri2{background:var(--gd);border-color:var(--gd)}
 </style>
 </head>
 <body>
@@ -339,14 +340,15 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
    <p class="destq" data-s="riepilogo" style="margin-top:0">Cosa ne fai?</p>
    <div class="seg" id="dest" data-s="riepilogo" role="radiogroup" aria-label="Destinazione"><button type="button" role="radio" data-d="">Da decidere</button><button type="button" role="radio" data-d="affitto">In locazione</button><button type="button" role="radio" data-d="bb">B&amp;B</button><button type="button" role="radio" data-d="vendita">Lo vendo</button></div>
 
-   <fieldset data-s="riepilogo" id="costi" style="margin-top:16px"><legend>Quanto costa</legend><div class="bar" style="margin:0 0 6px"><button type="button" class="btn pri2" data-agg="ristrutt">+ Aggiungi una spesa</button><span class="note">oppure clicca una riga</span></div><table class="fatti"><tbody id="fatti"></tbody></table></fieldset>
+   <fieldset data-s="riepilogo" id="costi" style="margin-top:16px"><legend>Quanto costa</legend><div class="bar" style="margin:0 0 6px"><label class="btn pri2 carica">Carica fattura o scontrino<input type="file" data-carica multiple accept="image/*,application/pdf,.pdf,.xml,.p7m"></label><button type="button" class="btn" data-agg="ristrutt">+ Aggiungi una spesa a mano</button></div><table class="fatti"><tbody id="fatti"></tbody></table></fieldset>
    <div data-s="riepilogo dati"><p class="destq">A che punto sei?</p><div class="seg" id="stato" role="radiogroup" aria-label="Stato dell'acquisto"><button type="button" role="radio" data-st="valutazione">In valutazione</button><button type="button" role="radio" data-st="offerta">Offerta fatta</button><button type="button" role="radio" data-st="compromesso">Compromesso firmato</button><button type="button" role="radio" data-st="acquistato">Acquistato</button></div><div id="boxOff" style="margin-top:10px" hidden><div class="fields"><label for="f_offerta">Importo dell'offerta<span class="in"><input id="f_offerta" inputmode="decimal"><span>€</span></span></label><label for="f_dataOff">Data dell'offerta<span class="in"><input class="t" id="f_dataOff" data-k="dataOff" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_richiesta">Prezzo indicato prima<span class="in"><input id="f_richiesta" data-k="richiesta" inputmode="decimal"><span>€</span></span></label></div><p class="pagTot" id="offTot" style="margin-top:10px"></p></div><div class="fields" id="boxComp" style="margin-top:10px" hidden><label for="f_dataComp">Data del compromesso<span class="in"><input class="t" id="f_dataComp" data-k="dataComp" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_dataRog">Rogito previsto entro<span class="in"><input class="t" id="f_dataRog" data-k="dataRog" maxlength="60" placeholder="gg/mm/aaaa"></span></label></div></div>
    <fieldset data-s="dati"><legend>Dati catastali</legend><div class="fields" id="g_cat"></div></fieldset>
 
    <fieldset data-s="spese"><legend>Spese e fatture</legend>
-    <p class="hint" style="margin:0 0 6px">Ogni spesa è una voce: i totali si calcolano da soli.<span class="soloP"> In «Già pagato» scrivi quanto hai versato finora: la caparra fa parte del prezzo, quindi va nella voce «Prezzo di acquisto», senza aggiungerne una nuova.</span></p><p class="pagTot" id="pagTot"></p>
+    <p class="hint" style="margin:0 0 6px">Ogni spesa è una voce: i totali si calcolano da soli.<span class="soloP"> In «Già pagato» scrivi quanto hai versato finora: la caparra fa parte del prezzo, quindi va nella voce «Prezzo di acquisto», senza aggiungerne una nuova.</span></p><div class="bar" style="margin:10px 0"><label class="btn pri2 carica">Carica fattura o scontrino<input type="file" data-carica multiple accept="image/*,application/pdf,.pdf,.xml,.p7m"></label><button type="button" class="btn" data-agg="ristrutt">+ Aggiungi a mano</button></div><p class="note" style="margin:0 0 6px">Dalla fattura o dalla foto ricavo fornitore, data, importo e IVA: tu controlli e confermi. Puoi sceglierne più di una.</p><p class="pagTot" id="pagTot"></p>
     <div class="scroll"><table class="voci"><thead><tr><th style="width:8.5em">Data</th><th>Descrizione</th><th style="width:11em">Categoria</th><th style="width:9em">Importo</th><th></th></tr></thead><tbody id="vbody"></tbody><tfoot id="vfoot"></tfoot></table></div>
-    <div class="bar" style="margin-top:8px"><button type="button" class="btn" id="vAdd">+ Aggiungi voce</button><button type="button" class="btn" id="vAg">+ Provvigione agenzia</button><button type="button" class="btn" id="vAddC">+ Spesa comune a più immobili</button></div>
+    <p class="note" id="ivaTot" style="margin:4px 0 10px"></p>
+    <div class="bar" style="margin-top:8px"><button type="button" class="btn" id="vAdd" hidden></button><button type="button" class="btn" id="vAg">+ Provvigione agenzia</button><button type="button" class="btn" id="vAddC">+ Spesa comune a più immobili</button></div>
     <div class="panel hide" id="vCom"></div>
     <div class="fields" id="g_acq" style="margin-top:12px"></div>
    </fieldset>
@@ -600,18 +602,19 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
  <form id="setForm" class="fields" style="margin-top:16px" autocomplete="off">
   <label for="s_sogliaA">Affitto: rendimento netto minimo all'anno<span class="in"><input id="s_sogliaA" data-s="sogliaA" inputmode="decimal"><span>%</span></span></label>
   <label for="s_sogliaV">Vendita: utile minimo sui costi<span class="in"><input id="s_sogliaV" data-s="sogliaV" inputmode="decimal"><span>%</span></span></label>
+  <label for="s_ivaDetr">La società recupera l'IVA?<select class="sel" id="s_ivaDetr" data-s="ivaDetr"><option value="">No: l'IVA è un costo</option><option value="1">Sì: l'IVA resta fuori dai costi</option></select></label>
  </form>
  <p class="hint">Affitto: «Conviene» se il rendimento netto arriva alla soglia, «Al limite» se arriva ad almeno tre quarti. Vendita: «Conviene» se anche con il prezzo di vendita più basso della forbice l'utile arriva alla soglia, «Sotto la soglia» se non ci arriva nemmeno con il più alto.</p>
  <p class="note" id="setStatus"></p><p class="note" id="spazio"></p>
 </div></section>
 </div>
 <div class="view" data-view="anagrafica" id="vAnag" hidden><section class="band"><div class="wrap"><h2>Anagrafica</h2><p class="sub">Persone e società che comprano o fanno offerte. Sceglile poi in ogni immobile. Li vedono solo i soci.</p><div class="bar" style="margin:14px 0"><button type="button" class="btn pri2" id="anNuova">+ Nuova persona o società</button></div><div id="anL"></div></div></section></div>
-<dialog id="dAn"></dialog><dialog id="dSp"></dialog>
+<dialog id="dAn"></dialog><dialog id="dIva"></dialog><dialog id="dSp"></dialog>
 <div class="view" data-view="occasioni" id="vOcc" hidden></div>
 <div class="view" data-view="persone" id="vPersone" hidden></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Annulla</button></div>
 
-<script src="comune.js?v=8f345f56"></script><script src="ponte.js?v=292fc414"></script>
+<script src="comune.js?v=8f345f56"></script><script src="leggi.js?v=300ff1ac"></script><script src="ponte.js?v=292fc414"></script>
 <script>
 {const localStorage=window.__mem;
 const F={
@@ -649,7 +652,7 @@ const CATK=CATV.map(c=>c[0]);
 function migraVoci(p){if(Array.isArray(p.voci))return;p.voci=[];
  for(const [k,l] of CATV)if(n0(p[k]))p.voci.push({id:uid(),data:p.dataAcq||"",desc:l,cat:k,importo:n0(p[k])});}
 function conSpese(p){const sp=p._sp||[];delete p._sp;migraVoci(p);p.voci=p.voci.filter(v=>!v.sid).concat(sp.map(x=>({id:"s"+x.id,sid:x.id,data:x.data.split("-").reverse().join("/"),desc:x.descr+(x.fornitore?" · "+x.fornitore:""),cat:x.cat,importo:+x.importo,da2:x.da})));syncVoci(p);return p}
-function syncVoci(p){impAuto(p);for(const k of CATK)p[k]=0;for(const v of p.voci||[])if(CATK.includes(v.cat))p[k2(v.cat)]=Math.round((p[v.cat]+n0(v.importo))*100)/100;
+function syncVoci(p){impAuto(p);for(const k of CATK)p[k]=0;for(const v of p.voci||[])if(CATK.includes(v.cat))p[k2(v.cat)]=Math.round((p[v.cat]+costoV(p,v))*100)/100;
  if((p.voci||[]).some(v=>v.cat==="ristrutt"&&!v.sid&&n0(v.importo)))delete p.lavoriDa;}
 const k2=k=>k;
 // imposte del rogito (Guida Agenzia delle Entrate «L'acquisto della casa»): registro 9% o 2% (minimo 1.000 €) + 50 + 50; con IVA 10%, 4% o 22% + 200 x 3
@@ -673,6 +676,11 @@ function impAuto(p){if(!p.chi||!Array.isArray(p.voci))return;const a=p.voci.filt
  p.prezzo=Math.round(p.voci.reduce((t,v)=>t+(v.cat==="prezzo"?n0(v.importo):0),0)*100)/100;const c=impCalc(p);
  if(a.length>1)p.voci=p.voci.filter(v=>v.auto!=="imposte"||v===a[0]);
  const v=a[0]||{id:uid(),data:"",cat:"imposte",auto:"imposte"};if(!a.length)p.voci.push(v);v.desc="Imposte del rogito (calcolate)";v.importo=c.tot;}
+// imponibile e IVA di ogni voce; imposte, interessi e prezzo pagato a un privato non hanno IVA
+const alV=(p,v)=>v.al||(v.cat==="imposte"||v.cat==="interessi"||(v.cat==="prezzo"&&p.vend!=="impresa")?"0":"");
+const ivaV=(p,v)=>{const al=alV(p,v);if(al==="m"&&!v.gid&&Math.abs((v.righe||[]).reduce((a,r)=>a+r.i+r.v,0)-n0(v.importo))>.03)return null;return ivaDi({...v,al})};
+const costoV=(p,v)=>{if(!(v.detr===undefined?SET.ivaDetr:v.detr))return n0(v.importo);const x=ivaV(p,v);return n0(v.importo)-(x?x.iva:0)};
+const chipIva=v=>v.sid||!n0(v.importo)?"":`<button type="button" class="ivB${ivaV(cur,v)?"":" no"}" data-iv="${esc(v.id)}">${esc(ivaV(cur,v)?testoIva({...v,al:alV(cur,v)}):v.al==="m"?"IVA da rivedere":"IVA da indicare")}${v.detr===true?" · si recupera":v.detr===false&&SET.ivaDetr?" · non si recupera":""}</button>`;
 
 const visibili=()=>list.filter(p=>!p.fusoIn&&!(p.divisoIn&&p.divisoIn.length));
 function calcB(p){const inv=CATK.reduce((a,k)=>a+n0(p[k]),0),notti=365*Math.min(100,Math.max(0,n0(p.bbOcc)))/100,sogg=notti/(n0(p.bbSogg)||1),incasso=notti*n0(p.bbNotte);
@@ -693,7 +701,7 @@ function calcA(p){
 }
 
 const n0=v=>+v||0;
-const SETKEY="immobili-impostazioni-v1";let SET={sogliaA:5,sogliaV:20};
+const SETKEY="immobili-impostazioni-v1";let SET={sogliaA:5,sogliaV:20,ivaDetr:false};
 try{SET={...SET,...JSON.parse(localStorage.getItem(SETKEY)||"{}")}}catch(e){}
 function calcV(p){
  const inv=CATK.reduce((a,k)=>a+n0(p[k]),0);
@@ -819,15 +827,15 @@ function judge(){const p=cur,st=stima(p),out=[];const objT=SET.sogliaV,sA=SET.so
   else h+=`<div class="note">Per stimarlo servono prezzo di acquisto, prezzo a notte e notti occupate.</div>`;out.push(h+`</div>`);}
  $("judge").innerHTML=out.join("");}
 
-const rifDi=v=>v.rif||(v.sid?"spesa:"+v.sid:"voce:"+(v.gid||v.id));const fatt=v=>`<div class="fatt" data-rif="${esc(rifDi(v))}"></div>`;
+const rifDi=v=>v.rif||(v.sid?"spesa:"+v.sid:"voce:"+(v.gid||v.id));const fatt=v=>`<div class="fatt" data-rif="${esc(rifDi(v))}"></div>${chipIva(v)}`;
 function renderVoci(){const p=cur,opts=v=>CATV.map(([k,l])=>`<option value="${k}"${v.cat===k?" selected":""}>${l}</option>`).join("");
  const cn=v=>esc((CATV.find(c=>c[0]===v.cat)||[,""])[1]),pg=v=>`<td class="p" data-l="Già pagato"><div class="pg"><input class="n" data-f="pag" inputmode="decimal" value="${numTxt(n0(v.pag))}" aria-label="Già pagato"><button type="button" data-tutto="1" title="Segna tutto come pagato">Tutto</button></div></td>`;
  $("vbody").innerHTML=(p.voci||[]).map(v=>v.sid||v.gid?`<tr data-v="${esc(v.id)}"><td data-l="Data"><div class="fisso">${esc(v.data||"–")}</div></td><td class="d"><div class="txt">${esc(v.desc||"")}<span class="tag">${v.sid?"Segnata da "+esc(v.da2):`Spesa comune: ${eur(v.tot)} in totale, divisa ${v.crit==="mq"?"per m²":"in parti uguali"} tra ${v.ids.length} immobili`}</span></div>${fatt(v)}</td><td data-l="Categoria"><div class="fisso">${cn(v)}</div></td><td data-l="Importo"><div class="fisso n">${eur2(v.importo)}</div></td>${v.sid?`<td class="p" data-l="Già pagato"><div class="fisso n">${eur2(v.importo)}</div></td>`:pg(v)}<td>${v.sid?'<button type="button" class="x" data-es="'+esc(v.sid)+'" title="Modifica o elimina la spesa" aria-label="Modifica o elimina la spesa">✎</button>':`<button type="button" class="x" data-ed="${esc(v.gid)}" title="Modifica la spesa comune" aria-label="Modifica">✎</button>`}</td></tr>`
   :`<tr data-v="${esc(v.id)}"><td data-l="Data"><input data-f="data" value="${esc(v.data||"")}" placeholder="gg/mm/aaaa" aria-label="Data"></td><td class="d"><textarea data-f="desc" rows="1" maxlength="300" placeholder="${segna(v)}" aria-label="Descrizione">${esc(v.desc||"")}</textarea>${fatt(v)}</td><td data-l="Categoria"><select data-f="cat" aria-label="Categoria">${opts(v)}</select></td><td data-l="Importo"><input class="n" data-f="importo" inputmode="decimal" value="${numTxt(n0(v.importo))}" aria-label="Importo"></td>${pg(v)}<td><button type="button" class="x" data-rm="1" title="Elimina la voce" aria-label="Elimina">×</button></td></tr>`).join("")||`<tr><td colspan="5" class="note">Nessuna spesa: aggiungi la prima voce.</td></tr>`;
  const tot=(p.voci||[]).reduce((a,v)=>a+n0(v.importo),0);
- $("vfoot").innerHTML=`<tr><td colspan="3">Totale spese</td><td style="text-align:right">${eur2(tot)}</td><td></td></tr>`;window.__fatture&&window.__fatture();}
+ $("vfoot").innerHTML=`<tr><td colspan="3">Totale spese</td><td style="text-align:right">${eur2(tot)}</td><td></td></tr>`;ivaTot();window.__fatture&&window.__fatture();}
 const eur2=n=>isFinite(n)?n.toLocaleString("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"}):"–";
-function afterVoci(){syncVoci(cur);mostraAuto();for(const [k] of F.acq)$("f_"+k).value=numTxt(cur[k]);changed();}
+function afterVoci(){syncVoci(cur);ivaTot();mostraAuto();for(const [k] of F.acq)$("f_"+k).value=numTxt(cur[k]);changed();}
 $("vAdd").onclick=()=>{cur.voci=cur.voci||[];cur.voci.push({id:uid(),data:"",desc:"",cat:"ristrutt",importo:0});renderVoci();afterVoci();const ins=$("vbody").querySelectorAll('[data-f="desc"]');ins[ins.length-1]?.focus();};
 $("vbody").addEventListener("input",e=>{const tr=e.target.closest("tr[data-v]"),f=e.target.dataset.f;if(!tr||!f)return;const v=cur.voci.find(x=>x.id===tr.dataset.v);if(!v)return;
  if(f==="importo")delete v.auto;v[f]=f==="importo"||f==="pag"?parse(e.target.value):e.target.value;
@@ -842,23 +850,25 @@ $("vbody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-v]");
 function weights(ids,crit){const ps=ids.map(id=>list.find(p=>p.id===id)).filter(Boolean);const w=ps.map(p=>crit==="mq"?mqOf(p):1);const sw=w.reduce((a,b)=>a+b,0);return {ps,w,sw}}
 function applyCom(g){const {ps,w,sw}=weights(g.ids,g.crit);let rest=Math.round(g.tot*100);
  ps.forEach((p,i)=>{migraVoci(p);const old=p.voci.find(v=>v.gid===g.gid);p.voci=p.voci.filter(v=>v.gid!==g.gid);const q=i===ps.length-1?rest/100:Math.round(g.tot*w[i]/(sw||1)*100)/100;rest-=Math.round(q*100);
-  p.voci.push({id:uid(),gid:g.gid,data:g.data,desc:g.desc,cat:g.cat,importo:q,tot:g.tot,crit:g.crit,ids:g.ids,...(old&&n0(old.pag)?{pag:n0(old.pag)>=n0(old.importo)?q:Math.min(q,n0(old.pag))}:{})});syncVoci(p);p.t=Date.now();save(p);});}
+  p.voci.push({id:uid(),gid:g.gid,data:g.data,desc:g.desc,cat:g.cat,importo:q,tot:g.tot,crit:g.crit,ids:g.ids,...(g.al?{al:g.al}:{}),...(g.al==="m"?{righe:g.righe}:{}),...(g.detr===undefined?{}:{detr:g.detr}),...(g.paga&&inAcq(p)?{pag:q}:old&&n0(old.pag)?{pag:n0(old.pag)>=n0(old.importo)?q:Math.min(q,n0(old.pag))}:{})});syncVoci(p);p.t=Date.now();save(p);});}
 function removeCom(gid,tieni=[]){for(const p of list)if(!tieni.includes(p.id)&&(p.voci||[]).some(v=>v.gid===gid)){p.voci=p.voci.filter(v=>v.gid!==gid);syncVoci(p);p.t=Date.now();save(p);}}
-function openCom(gid){const v=gid&&cur.voci.find(x=>x.gid===gid),g=v?{gid,data:v.data,desc:v.desc,cat:v.cat,tot:v.tot,crit:v.crit,ids:v.ids}:{gid:"g"+uid(),data:"",desc:"",cat:"ristrutt",tot:0,crit:"mq",ids:visibili().map(p=>p.id)};
+function openCom(gid){const v=gid&&cur.voci.find(x=>x.gid===gid),g=v?{gid,data:v.data,desc:v.desc,cat:v.cat,tot:v.tot,crit:v.crit,ids:v.ids,al:v.al,righe:v.righe,detr:v.detr}:{gid:"g"+uid(),data:"",desc:"",cat:"ristrutt",tot:0,crit:"mq",ids:visibili().map(p=>p.id)};
  const el=$("vCom");el.classList.remove("hide");
  el.innerHTML=`<h4>${v?"Modifica la spesa comune":"Spesa comune a più immobili"}</h4><div class="fields">
  <label>Descrizione<span class="in"><input class="t" id="c_desc" value="${esc(g.desc)}" placeholder="Es. impresa edile, primo acconto"></span></label>
  <label>Data<span class="in"><input class="t" id="c_data" value="${esc(g.data)}" placeholder="gg/mm/aaaa"></span></label>
  <label>Categoria<select class="sel" id="c_cat">${CATV.map(([k,l])=>`<option value="${k}"${g.cat===k?" selected":""}>${l}</option>`).join("")}</select></label>
  <label>Importo totale<span class="in"><input id="c_tot" inputmode="decimal" value="${numTxt(g.tot)}"><span>€</span></span></label>
- <label>Come dividerla<select class="sel" id="c_crit"><option value="mq"${g.crit==="mq"?" selected":""}>In base ai m²</option><option value="eq"${g.crit==="eq"?" selected":""}>In parti uguali</option></select></label></div>
+ <label>Come dividerla<select class="sel" id="c_crit"><option value="mq"${g.crit==="mq"?" selected":""}>In base ai m²</option><option value="eq"${g.crit==="eq"?" selected":""}>In parti uguali</option></select></label></div><div id="c_iva" style="margin-top:12px"></div>
  <div class="checks" id="c_ids">${visibili().filter(p=>!p.esempio).map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.id)}"${g.ids.includes(p.id)?" checked":""}> ${esc(p.nome)}</label>`).join("")}</div>
  <div class="bar"><button type="button" class="btn" id="c_ok" style="background:var(--g);color:#fff;border-color:var(--g)">${v?"Salva":"Aggiungi e dividi"}</button><button type="button" class="btn" id="c_no">Annulla</button>${v?`<button type="button" class="btn" id="c_rm">Elimina da tutti</button>`:""}</div><p class="note" id="c_msg"></p>`;
+ const gi={importo:g.tot,al:g.al,righe:g.righe&&g.righe.map(r=>({...r}))},giO=boxIva($("c_iva"),gi);$("c_tot").addEventListener("input",()=>{gi.importo=parse($("c_tot").value);giO()});
  $("c_no").onclick=()=>el.classList.add("hide");
  if(v)$("c_rm").onclick=()=>{removeCom(gid);el.classList.add("hide");fill();renderRes();renderProps();};
  $("c_ok").onclick=()=>{const ids=[...$("c_ids").querySelectorAll("input:checked")].map(i=>i.value),tot=parse($("c_tot").value);
   if(ids.length<1||!tot){$("c_msg").textContent="Metti l'importo e scegli almeno un immobile.";return}
-  const ng={gid:g.gid,data:$("c_data").value,desc:$("c_desc").value||"Spesa comune",cat:$("c_cat").value,tot,crit:$("c_crit").value,ids};
+  const ng={gid:g.gid,data:$("c_data").value,desc:$("c_desc").value||"Spesa comune",cat:$("c_cat").value,tot,crit:$("c_crit").value,ids,al:gi.al,righe:gi.righe,detr:g.detr};
+  if(ng.al==="m"&&Math.abs(ng.righe.reduce((a,r)=>a+r.i+r.v,0)-tot)>.03){$("c_msg").textContent="Le righe dell'IVA devono fare l'importo totale.";return}
   if(ng.crit==="mq"&&weights(ids,"mq").sw===0){$("c_msg").textContent="Gli immobili scelti non hanno i m²: dividila in parti uguali o metti i m² nei dati catastali.";return}
   removeCom(g.gid,ids);applyCom(ng);el.classList.add("hide");fill();renderRes();renderProps();};}
 $("vAddC").onclick=()=>openCom(null);
@@ -1105,6 +1115,28 @@ $("vbody").addEventListener("click",async e=>{const b=e.target.closest("[data-es
   }catch(x){$("moE").textContent=x.message;$("moS").disabled=false}};
  d.showModal()});
 if(location.hash==="#spese")location.replace("#tutti");
+function ivaTot(){let i=0,t=0,e=0,m=0,s=0;for(const v of cur.voci||[]){const x=ivaV(cur,v);if(!n0(v.importo))continue;if(x){i+=x.imp;t+=x.iva;e+=x.es}else{m++;s+=n0(v.importo)}}
+ $("ivaTot").innerHTML=(cur.voci||[]).some(v=>n0(v.importo))?`Imponibile <b>${eur2(i)}</b> · IVA <b>${eur2(t)}</b> · senza IVA <b>${eur2(e)}</b>${m?` · IVA da indicare su ${m} ${m===1?"voce":"voci"} (${eur2(s)})`:""}`:"";
+ for(const b of $("vbody").querySelectorAll("[data-iv]")){const v=cur.voci.find(x=>x.id===b.dataset.iv);if(v){const n=document.createElement("div");n.innerHTML=chipIva(v);n.firstChild?b.replaceWith(n.firstChild):b.remove()}}}
+$("vbody").addEventListener("focusout",e=>{if(e.target.dataset.f!=="importo")return;const tr=e.target.closest("tr"),v=cur.voci.find(x=>x.id===tr.dataset.v),f=tr.querySelector(".fatt");if(v&&f&&!tr.querySelector("[data-iv]"))f.insertAdjacentHTML("afterend",chipIva(v))});
+$("vbody").addEventListener("click",e=>{const b=e.target.closest("[data-iv]");if(!b)return;const p=cur,v=p.voci.find(x=>x.id===b.dataset.iv),d=$("dIva"),t={importo:v.gid?v.tot:n0(v.importo),al:alV(p,v),righe:v.righe&&v.righe.map(r=>({...r}))};
+ d.innerHTML=`<h3>IVA della spesa</h3><p class="note">${esc(v.desc||"Voce")}, ${eur2(t.importo)} IVA compresa</p><div id="iv_b"></div><label class="lgC" style="max-width:none;margin-top:10px">L'IVA si recupera?<select id="iv_d"><option value="">Come nelle Impostazioni (ora: ${SET.ivaDetr?"sì":"no"})</option><option value="1"${v.detr===true?" selected":""}>Sì: resta fuori dai costi</option><option value="0"${v.detr===false?" selected":""}>No: è un costo</option></select></label><p class="todo" id="iv_m" role="alert"></p><div class="bar" style="margin-top:14px"><button type="button" class="btn pri2" id="iv_ok">Salva</button><button type="button" class="btn" id="iv_no">Annulla</button></div>`;
+ boxIva($("iv_b"),t);$("iv_no").onclick=()=>d.close();$("iv_ok").onclick=()=>{if(t.al==="m"&&Math.abs(t.righe.reduce((a,r)=>a+r.i+r.v,0)-t.importo)>.03){$("iv_m").textContent="Le righe devono fare il totale della spesa.";return}
+  const x=$("iv_d").value,metti=w=>{if(t.al)w.al=t.al;else delete w.al;if(t.al==="m")w.righe=t.righe;else delete w.righe;if(x)w.detr=x==="1";else delete w.detr};
+  if(v.gid)for(const q of list){const w=(q.voci||[]).find(w=>w.gid===v.gid);if(w){metti(w);syncVoci(q);if(q!==p){q.t=Date.now();save(q)}}}else metti(v);d.close();renderVoci();afterVoci()};d.showModal()});
+// «Carica fattura o scontrino»: legge il documento, propone la spesa e la aggiunge con il file allegato
+const via0=p=>(/^(.*?\d+)/.exec(p.indirizzo||"")||["",""])[1].toLowerCase().replace(/[^\p{L}\p{N}]/gu,""),oggiT=()=>{const d=new Date();return[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,"0")).join("/")+"/"+d.getFullYear()};
+function insieme(p){const g=new Set([p.id]);for(const v of p.voci||[])if(v.gid)v.ids.forEach(i=>g.add(i));const k=via0(p);if(k)visibili().forEach(q=>via0(q)===k&&g.add(q.id));const l=visibili().filter(q=>g.has(q.id));return l.length>1&&l.every(q=>mqOf(q)>0)?l:[]}
+function caricaFatture(files){const p=cur,ins=insieme(p),vis=visibili().filter(q=>!q.esempio);
+ const imm=[[p.id,p.nome],...(ins.length?[["mq:"+ins.map(q=>q.id).join(),`Diviso in base ai m² tra i ${ins.length} immobili di ${(/^(.*?\d+)/.exec(p.indirizzo||"")||["","questo acquisto"])[1]}`]]:[]),...vis.filter(q=>q!==p).map(q=>[q.id,q.nome])],idsDi=k=>k.startsWith("mq:")?k.slice(3).split(","):[k],trova=i=>list.find(q=>q.id===i);
+ return caricaDocumenti(files,{imm,qui:p.id,cats:CATV,noi:[...ANAG.map(a=>a.nome),"CC Architects"],iva:true,paga:k=>!!k&&idsDi(k).some(i=>trova(i)&&inAcq(trova(i))),
+  doppione:x=>{for(const q of vis)for(const v of q.voci||[]){const t=v.gid?v.tot:n0(v.importo);if(x.importo&&Math.abs(t-x.importo)<.01&&(!v.data||!x.data||v.data===dataIt(x.data)))return`Sembra già inserita in ${q.nome}: «${v.desc||"senza descrizione"}», ${eur2(t)}. Spunta la casella solo se vuoi aggiungerla lo stesso.`}},
+  salva:async(x,f)=>{const ids=idsDi(x.imm),base={data:dataIt(x.data),desc:[x.forn.trim(),x.desc.trim()].filter(Boolean).join(" · ").slice(0,300),cat:x.cat,...(x.al?{al:x.al}:{}),...(x.al==="m"?{righe:x.righe}:{})};let rif;
+   if(ids.length>1){const gid="g"+uid();applyCom({...base,gid,tot:x.importo,crit:"mq",ids,paga:x.pagata});rif="voce:"+gid}
+   else{const q=trova(ids[0]);if(!q)throw new Error("questo immobile non c'è più.");migraVoci(q);const v={id:uid(),...base,importo:x.importo,...(inAcq(q)&&x.pagata?{pag:x.importo}:{})};q.voci.push(v);syncVoci(q);q.t=Date.now();save(q);rif="voce:"+v.id}
+   try{const y=await prepara(f);await rp("fattura_aggiungi",{p_id:crypto.randomUUID(),p_spesa:null,p_rif:rif,p_nome:y.nome,p_tipo:y.tipo,p_b64:y.b64})}catch(e){return e.message}},
+  fine:async(n,ko)=>{await window.__fattCarica();if(cur===p){fill();renderRes();renderProps()}location.hash="#progetto/"+p.id+"/spese";avvisa((n===1?"Spesa aggiunta":n+" spese aggiunte")+(ko.length?", ma il file non è stato allegato. "+ko.join(" "):" con il documento allegato."))}})}
+document.addEventListener("change",e=>{if(!e.target.matches?.("[data-carica]"))return;const l=[...e.target.files];e.target.value="";caricaFatture(l)});
 // voce calcolata: si aggiorna nella tabella senza togliere il cursore da dove si sta scrivendo
 function mostraAuto(){const b=$("vbody"),v=(cur.voci||[]).find(x=>x.auto==="imposte"),righe=[...b.querySelectorAll("tr[data-v]")],id=new Set((cur.voci||[]).map(x=>x.id));
  for(const r of righe)if(!id.has(r.dataset.v))r.remove();
@@ -1202,10 +1234,10 @@ function showView(){const views=[...document.querySelectorAll(".view[data-view]"
  $("mini").style.visibility=v==="gestione"?"":"hidden";}
 addEventListener("hashchange",showView);showView();
 // impostazioni
-function fillSet(){$("s_sogliaA").value=numTxt(SET.sogliaA);$("s_sogliaV").value=numTxt(SET.sogliaV)}
+function fillSet(){$("s_sogliaA").value=numTxt(SET.sogliaA);$("s_sogliaV").value=numTxt(SET.sogliaV);$("s_ivaDetr").value=SET.ivaDetr?"1":""}
 fillSet();
 $("setForm").addEventListener("submit",e=>e.preventDefault());
-$("setForm").addEventListener("input",e=>{const k=e.target.dataset.s;if(!k)return;SET[k]=parse(e.target.value);
+$("setForm").addEventListener("input",e=>{const k=e.target.dataset.s;if(!k)return;SET[k]=k==="ivaDetr"?e.target.value==="1":parse(e.target.value);if(k==="ivaDetr"){list.forEach(syncVoci);if(cur)ivaTot();renderProps()}
  try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}
  renderRes();clearTimeout(timers.set);$("setStatus").textContent="Salvataggio…";
  timers.set=setTimeout(async()=>{if(!db||!uidUser){$("setStatus").textContent="Non collegato: le modifiche non si salvano";return}
@@ -1237,7 +1269,7 @@ select(list[0]);setStatus("Non collegato: le modifiche non si salvano");
  const to=setTimeout(()=>setStatus("Connessione lenta: aspetta prima di modificare"),10000);
  const snap=await d.collection("data/users/"+id).get();clearTimeout(to);
  db=d;uidUser=id;setTimeout(caricaAnag);
- d.doc("data/users/"+id+"/lists/impostazioni/generali").get().then(sn=>{if(sn.exists){SET={...SET,...sn.data()};fillSet();renderRes()}}).catch(()=>{});
+ d.doc("data/users/"+id+"/lists/impostazioni/generali").get().then(sn=>{if(sn.exists){SET={...SET,...sn.data()};fillSet();list.forEach(syncVoci);if(cur)ivaTot();renderRes();renderProps()}}).catch(()=>{});
  d.collection("data/users/"+id+"/lists/scenari").get().then(ss=>{const a=ss.docs.map(x=>x.data()).filter(x=>x&&x.s).map(x=>({...x}));
   if(a.length){scenIds=new Set(a.map(x=>x.id));window.__immoScen&&window.__immoScen.load(a)}
   else if(!ss.metadata?.fromCache&&window.__immoScen){const loc=window.__immoScen.local();if(loc.length)window.__immo.saveScen(loc.map(x=>({...x,id:x.id||("s"+Math.random().toString(36).slice(2,10))})))}}).catch(()=>{});
