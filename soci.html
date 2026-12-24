@@ -230,7 +230,7 @@ summary{cursor:pointer;min-height:32px}
 .manca{color:light-dark(#7a4a00,#ffc46b)!important}
 .indietro{display:inline-flex;align-items:center;min-height:44px;color:var(--gd);font-weight:600;text-decoration:none}
 .sez{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}.sez a{border:1px solid var(--line);border-radius:10px;padding:10px 16px;font:600 15px Inter,sans-serif;color:var(--ink);text-decoration:none;min-height:44px}.sez a[aria-current=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-#form>*[data-s]{display:none}#progetto[data-sez=riepilogo] [data-s~=riepilogo],#progetto[data-sez=spese] [data-s~=spese],#progetto[data-sez=dati] [data-s~=dati],#progetto[data-sez=conti] [data-s~=conti]{display:block}#progetto[data-sez=riepilogo] #dest{display:flex}
+#form>*[data-s]{display:none}#progetto[data-sez=riepilogo] [data-s~=riepilogo],#progetto[data-sez=spese] [data-s~=spese],#progetto[data-sez=documenti] [data-s~=documenti],#progetto[data-sez=dati] [data-s~=dati],#progetto[data-sez=conti] [data-s~=conti]{display:block}#progetto[data-sez=riepilogo] #dest{display:flex}
 #g_acq{display:none}
 #progetto:not([data-sez=riepilogo]) #judgeBox,#progetto:not([data-sez=riepilogo]) .where,#progetto:not([data-sez=riepilogo]) .kpis{display:none}
 #progetto:not([data-sez=riepilogo]) .big{font-size:44px}#progetto:not([data-sez=riepilogo]) .grid{grid-template-columns:minmax(0,1fr) minmax(0,300px)}
@@ -271,6 +271,14 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
 .riga small{display:block;font-size:13px;color:var(--mute);line-height:1.4}.riga .im{min-width:0;overflow-wrap:anywhere}.riga .im b{font-weight:600}.riga .n{text-align:right;font-variant-numeric:tabular-nums}.riga .badge{font-style:normal;white-space:nowrap}
 .capo{min-height:0;font-size:13px;color:var(--mute)}.righe .tot{display:flex;justify-content:space-between;margin:0;padding:12px 8px;font-size:15px}
 @media(max-width:980px){.filtri{grid-template-columns:1fr 1fr}.filtri label:first-child{grid-column:1/-1}.capo{display:none}.riga{grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:12px 4px}.riga .im{grid-column:1/-1}.riga>span:nth-child(2){grid-column:1/3}.riga>span:nth-child(3){text-align:right}.riga .n{text-align:left}.riga .n:last-child{text-align:right}.riga .n::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+/* documenti */
+#progetto[data-sez=documenti] .side{display:none}#progetto[data-sez=documenti] .grid{grid-template-columns:minmax(0,1fr)}
+.dz{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:2px dashed var(--line);border-radius:14px;padding:18px}.dz.su{border-color:var(--g);background:var(--mist)}
+.dfile{position:relative;display:inline-flex!important;align-items:center;cursor:pointer}.dfile input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.dfile:focus-within{outline:3px solid var(--g);outline-offset:2px}
+#dFotoL{display:none!important}@media(pointer:coarse){#dFotoL{display:inline-flex!important}#dzT{display:none}}
+.dg{margin:20px 0 0;font-size:15px}.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dn{border:0;background:none;color:var(--gd);font:600 15px/1.4 Inter,sans-serif;text-align:left;padding:6px 0;cursor:pointer;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.doc small{grid-column:1;color:var(--mute);font-size:13px}.da{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:center}.da .sel{margin:0;width:12.5em}
+@media(max-width:760px){.doc{grid-template-columns:minmax(0,1fr)}.da{grid-column:1;grid-row:auto;flex-wrap:wrap}.da .sel{width:100%}}
 </style>
 </head>
 <body>
@@ -301,7 +309,7 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
  <div class="wrap">
   <div class="bar"><a class="indietro" id="indietro" href="#gestione">‹ Gestione immobiliare</a><span class="status" id="status">Caricamento…</span></div>
   <div class="tit"><h2 id="pNome"></h2><span class="badge" id="pStato"></span></div><p class="note" id="pInd" style="font-size:15px;margin:0"></p>
-  <nav class="sez" id="sez" aria-label="Parti del progetto"><a data-z="riepilogo">Riepilogo</a><a data-z="spese">Spese e fatture</a><a data-z="dati">Dati immobile</a><a data-z="conti" id="sezConti">Valore stimato</a></nav>
+  <nav class="sez" id="sez" aria-label="Parti del progetto"><a data-z="riepilogo">Riepilogo</a><a data-z="spese">Spese e fatture</a><a data-z="documenti">Documenti</a><a data-z="dati">Dati immobile</a><a data-z="conti" id="sezConti">Valore stimato</a></nav>
  </div>
 </section>
 
@@ -329,6 +337,7 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
     <div class="panel hide" id="vCom"></div>
     <div class="fields" id="g_acq" style="margin-top:12px"></div>
    </fieldset>
+   <fieldset data-s="documenti"><legend>Documenti</legend><div id="docBox"></div></fieldset>
    <fieldset data-s="spese"><legend>Condominio e interessi della banca</legend>
     <p class="hint" style="margin:0 0 10px">Facoltativi. Qui vanno le spese che si ripetono: entrano da sole nell'utile, sia se affitti sia se vendi. Arretrati e spese una volta sola vanno invece tra le voci qui sopra.</p>
     <div class="fields">
@@ -966,7 +975,7 @@ Rispondi solo con JSON in italiano semplice: {"zona":"","microzona":"","vendita_
  aiBusy=false;$("bAi").disabled=false});
 
 // ordine: elenco dei progetti (#gestione) e pagina di un progetto (#progetto/<id>/<parte>)
-const PARTI=["riepilogo","spese","dati","conti"];
+const PARTI=["riepilogo","spese","documenti","dati","conti"];
 // in Gestione solo acquistati e compromessi; il resto sta nei probabili investimenti (#investimenti)
 const STATI={valutazione:"In valutazione",offerta:"Offerta fatta",compromesso:"Compromesso firmato",acquistato:"Acquistato"};
 const statoDi=p=>STATI[p.stato]?p.stato:/in corso/i.test(p.dataAcq||"")?"valutazione":"acquistato";
@@ -1013,6 +1022,8 @@ function pagina(){const p=cur,a=inAcq(p),mq=mqOf(p),r=rotta();$("pNome").textCon
  const per=k=>(p.voci||[]).filter(v=>v.cat===k).reduce((x,v)=>x+pagato(p,v),0),T=calc(p).inv,G=totPag(p);
  $("fatti").innerHTML=(a?`<tr><th></th><th>Previsto</th><th>Già pagato</th><th>Da pagare</th></tr>`:"")+CATV.filter(([k])=>n0(p[k])||!["condo","interessi","altreAcq"].includes(k)).map(([k,l])=>`<tr><td>${l}${piuAg(p,k)}</td><td>${n0(p[k])?eur(p[k]):k==="ristrutt"&&p.lavoriDa?"da inserire":"–"}</td>${a?`<td>${per(k)?eur(per(k)):"–"}</td><td>${n0(p[k])-per(k)>0?eur(p[k]-per(k)):"–"}</td>`:""}</tr>`).join("")+`<tr class="t"><td>${a?"Totale":"Investimento totale"}</td><td>${eur(T)}</td>${a?`<td>${eur(G)}</td><td>${eur(T-G)}</td>`:""}</tr>`;
  $("pagTot").innerHTML=a?`Già pagato <b>${eur2(G)}</b> · ancora da pagare <b>${eur2(Math.max(0,T-G))}</b>`:"";
+ {const f=list.filter(q=>q.fusoIn===p.id||q.id===p.divisoDa).map(q=>q.id),t=x=>(x||"").toLowerCase().replace(/[\s,.]+/g," ").trim(),z=visibili().filter(q=>q.id!==p.id&&!q.esempio);
+  window.__docCtx={id:p.id,ids:[p.id,...f],nomi:Object.fromEntries(z.map(q=>[q.id,q.nome||"Senza nome"])),fratelli:(t(p.indirizzo)||p.particella)?z.filter(q=>t(p.indirizzo)&&t(q.indirizzo)===t(p.indirizzo)||p.particella&&p.foglio&&q.particella===p.particella&&q.foglio===p.foglio).slice(0,5).map(q=>({id:q.id,nome:q.nome||"Senza nome"})):[]};window.__documenti?.()}
  imposte();ricOut();const m=p.esempio?[]:missing(p);$("todo").innerHTML=m.length?"Da completare: "+m.map(x=>`<button type="button" data-vai="${DOVE[x]||"conti"}">${esc(x)}</button>`).join(" "):"";}
 let vista="";
 function ordina(){const r=rotta(),p=r&&visibili().find(x=>x.id===r.id);$("elenco").hidden=!!r;$("progetto").hidden=!p;$("nonTrovato").hidden=!r||!!p;const sz=r?(p&&daValutare(p)?"investimenti":"gestione"):suInv()?"investimenti":"gestione";if(!$("vGest").hidden)for(const a of document.querySelectorAll("#tabs a")){a.removeAttribute("aria-current");if(a.dataset.v===sz)a.setAttribute("aria-current","page")}
@@ -1290,6 +1301,6 @@ write(init);render();
 
 </script>
 <script src="occasioni.js"></script>
-<script src="fatture.js"></script><script src="persone.js"></script>
+<script src="fatture.js"></script><script src="documenti.js"></script><script src="persone.js"></script>
 </body>
 </html>
