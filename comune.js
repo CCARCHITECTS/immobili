@@ -35,4 +35,10 @@ async function prepara(f){const est=/\.p7m$/i.test(f.name)?"application/pkcs7-mi
  let b;try{b=await riduci(f,2000,.75)}catch(e){throw new Error("Non riesco a leggere «"+f.name+"»: usa una foto JPG o PNG, un PDF o l'XML della fattura.")}
  return{nome:f.name.replace(/\.\w+$/,"")+".jpg",tipo:"image/jpeg",b64:await b64(b)}}
 async function riduci(f,lato,q){const im=await createImageBitmap(f,{imageOrientation:"from-image"}),k=Math.min(1,lato/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return new Promise((s,n)=>c.toBlob(b=>b?s(b):n(),"image/jpeg",q))}
+// icona del sito sulla schermata del telefono
+let installa=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installa=e;document.querySelectorAll("[data-app]").forEach(appTel)});
+function appTel(e){e.dataset.app="1";const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone||!matchMedia("(pointer: coarse)").matches){e.innerHTML="";return}
+ e.innerHTML=installa?'<button type="button" class="btn">Metti l\'icona sul telefono</button>':`<details><summary>Metti l'icona sul telefono</summary><p class="note">${ios?"In Safari tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home». La prima volta che apri l'icona rientra con email e password.":"In Chrome tocca i tre puntini in alto, poi «Aggiungi a schermata Home» o «Installa app»."}</p></details>`;
+ const b=e.querySelector("button");if(b)b.onclick=async()=>{const x=installa;installa=null;try{await x.prompt()}catch(q){}appTel(e)}}
 const ACCETTA="image/*,application/pdf,.pdf,.xml,.p7m";

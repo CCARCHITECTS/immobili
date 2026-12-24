@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionale immobili</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#00804b">
+<title>Gestionale immobili</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-180.png"><meta name="apple-mobile-web-app-title" content="Immobili"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#00804b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300804b'/%3E%3Cpath d='M7 16 16 8l9 8v9H7z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#5b6168,#9db3a8);--line:light-dark(#cfd6da,#2a4437);--mist:light-dark(#eafaf2,#0d2219);--g:#00804b;--gd:light-dark(#00804b,#3fd08f);--red:light-dark(#c62828,#ff7b72);--field:light-dark(#fff,#0b1b14)}
@@ -27,8 +27,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;bo
  <label>Email<input id="iEmail" type="email" autocomplete="username" readonly></label><label>Password<input id="iP1" type="password" autocomplete="new-password" minlength="8" required></label><label>Ripeti la password<input id="iP2" type="password" autocomplete="new-password" required></label>
  <button class="pri">Salva ed entra</button><p class="msg no" id="iMsg" role="alert"></p></form>
 <section id="app" hidden><header><span id="chi"></span><span><a href="soci.html" id="lSoci" hidden>Immobili</a> <button type="button" id="bEsci">Esci</button></span></header>
- <h1>Segna una spesa</h1>
- <label class="fbtn gr"><span>Carica fattura o scontrino</span><input id="cFile" type="file" accept="image/*,application/pdf,.pdf,.xml,.p7m" multiple></label>
+<div class="due" id="tel2"><label class="fbtn gr" id="tFo"><span>Foto scontrino</span><input id="cFoto" type="file" accept="image/*" capture="environment"></label><button type="button" class="pri" id="tOre" style="margin:0;min-height:58px">Segna ore</button></div>
+<div id="zSpese"><h1>Segna una spesa</h1>
+ <label class="fbtn"><span>Carica fattura o scontrino</span><input id="cFile" type="file" accept="image/*,application/pdf,.pdf,.xml,.p7m" multiple></label>
  <p class="note">Leggo io fornitore, data e importo: tu controlli e confermi. Oppure scrivi la spesa a mano qui sotto.</p><p class="msg" id="cMsg" role="status"></p>
  <form id="fSp">
   <label>Immobile<select id="sImm" required></select></label>
@@ -39,8 +40,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;bo
   <label class="fbtn"><span>Aggiungi foto dello scontrino o fattura</span><input id="sFile" type="file" accept="image/*,application/pdf,.pdf,.xml,.p7m" multiple></label>
   <div class="foto" id="sFoto"></div>
   <button class="pri" id="sOk">Salva la spesa</button><p class="msg" id="sMsg" role="status"></p></form>
- <h2 id="eTit">Le tue spese</h2><div id="eLista"></div></section>
-</main><script src="comune.js?v=8f345f56"></script><script src="leggi.js?v=d5d451a3"></script><script>
+ <h2 id="eTit">Le tue spese</h2><div id="eLista"></div></div>
+ <div id="zOre" hidden><h2 style="font-size:28px">Segna le ore di lavoro</h2><form id="fOr"><label>Immobile<select id="oImm" required></select></label><div class="due"><label>Ore<input id="oOre" inputmode="decimal" placeholder="Es. 3,5" required></label><label>Data<input id="oData" type="date" required></label></div><label>Che cosa hai fatto (facoltativo)<input id="oNota" maxlength="300"></label><button class="pri">Salva le ore</button><p class="msg" id="oMsg" role="status"></p></form><h2>Le tue ore</h2><div id="oLista"></div></div>
+ <div id="zImm" hidden><h2>Gli immobili che segui</h2><div id="iLista"></div></div><div id="appI" class="note" style="margin-top:32px"></div></section>
+</main><script src="comune.js?v=2b67fa8d"></script><script src="leggi.js?v=d5d451a3"></script><script>
 {const $=i=>document.getElementById(i);let file=[],io=null,idSpesa=crypto.randomUUID(),occupato=0;
 const mostra=x=>{for(const i of ["attesa","fAcc","fInv","app"])$(i).hidden=i!==x};
 const oggi=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -61,7 +64,8 @@ $("fSp").onsubmit=e=>{e.preventDefault();if(occupato)return;const imp=num($("sIm
  invio(e.target,async()=>{try{await rp("spesa_crea",{p_id:idSpesa,p_immobile:$("sImm").value,p_data:$("sData").value,p_descr:$("sDesc").value,p_fornitore:$("sForn").value,p_cat:$("sCat").value,p_importo:imp,p_file:file});
   idSpesa=crypto.randomUUID();file=[];foto();for(const i of ["sImp","sDesc","sForn"])$(i).value="";msg($("sMsg"),"Spesa di "+euro(imp)+" salvata.",1);elenco()}
   catch(x){if(x.codice==="ACCESSO"){avvio();return}msg($("sMsg"),x.message)}})};
-$("cFile").onchange=e=>{const l=[...e.target.files];e.target.value="";$("cMsg").textContent="";const cats=io.ruolo==="socio"?CATS_SOCI:CATS;
+$("tOre").onclick=()=>{$("zOre").scrollIntoView({behavior:"smooth"});$("oImm").focus({preventScroll:true})};
+$("cFoto").onchange=$("cFile").onchange=e=>{const l=[...e.target.files];e.target.value="";$("cMsg").textContent="";const cats=io.ruolo==="socio"?CATS_SOCI:CATS;
  caricaDocumenti(l,{imm:immobili.map(x=>[x.id,x.nome]),qui:$("sImm").value||(immobili.length===1?immobili[0].id:""),cats,doppione:x=>{const s=mie.find(s=>Math.abs(s.importo-x.importo)<.01&&s.data===x.data);if(s)return"Sembra già segnata: «"+s.descr+"», "+euro(s.importo)+". Spunta la casella solo se vuoi aggiungerla lo stesso."},
  salva:async(x,f)=>{if(!(x.importo>0))throw new Error("le note di credito le inserisce un socio.");if(x.data>oggi())throw new Error("la data è nel futuro.");let y,av="";try{y=[await prepara(f)]}catch(q){y=[];av=q.message}const d=x.desc.trim()||x.forn.trim();
   await rp("spesa_crea",{p_id:x.uid||(x.uid=crypto.randomUUID()),p_immobile:x.imm,p_data:x.data,p_descr:d,p_fornitore:x.forn.trim(),p_cat:x.cat,p_importo:x.importo,p_file:y});return av},
@@ -75,7 +79,18 @@ async function avvio(){const m=/^#invito=([0-9a-f]{40})$/.exec(location.hash);
  try{io=await rp("io")}catch(x){if(x.rete){$("attesa").textContent=x.message;mostra("attesa")}else{mostra("fAcc");msg($("aMsg"),x.message)}return}
  if(io.ruolo==="socio"&&location.hash!=="#spese"){location.replace("soci.html");return}
  $("chi").textContent=io.nome;$("lSoci").hidden=io.ruolo!=="socio";$("sCat").innerHTML=(io.ruolo==="socio"?CATS_SOCI:CATS).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");$("sData").value=oggi();$("sData").max=oggi();
- try{const l=immobili=await rp("elenco");$("sImm").innerHTML=(l.length>1?'<option value="">Scegli…</option>':"")+l.map(x=>`<option value="${escH(x.id)}">${escH(x.nome)}</option>`).join("")}catch(x){msg($("sMsg"),x.message)}
- mostra("app");elenco()}
+ const pe=io.permessi||{spese:true};$("zSpese").hidden=io.ruolo!=="socio"&&!pe.spese;$("zOre").hidden=!pe.ore;$("tFo").hidden=$("zSpese").hidden;$("tOre").hidden=!pe.ore;$("tel2").hidden=$("tFo").hidden&&!pe.ore;$("tel2").className=$("tFo").hidden||!pe.ore?"":"due";appTel($("appI"));$("oData").value=oggi();$("oData").max=oggi();
+ try{const l=immobili=await rp("elenco");$("sImm").innerHTML=(l.length>1?'<option value="">Scegli…</option>':"")+l.map(x=>`<option value="${escH(x.id)}">${escH(x.nome)}</option>`).join("");$("oImm").innerHTML=$("sImm").innerHTML;vedi()}catch(x){msg($("sMsg"),x.message)}
+ mostra("app");elenco();if(!$("zOre").hidden)ore()}
+let idOre=crypto.randomUUID();
+$("fOr").onsubmit=e=>{e.preventDefault();const o=num($("oOre").value);if(!(o>0&&o<=24)){msg($("oMsg"),"Scrivi le ore, per esempio 3,5.");return}invio(e.target,async()=>{try{await rp("ore_salva",{p_id:idOre,p_immobile:$("oImm").value,p_data:$("oData").value,p_ore:o,p_nota:$("oNota").value});idOre=crypto.randomUUID();$("oOre").value=$("oNota").value="";msg($("oMsg"),"Ore salvate.",1);ore()}catch(x){msg($("oMsg"),x.message)}})};
+const hT=n=>Number(n).toLocaleString("it-IT",{maximumFractionDigits:2})+(+n===1?" ora":" ore");
+async function ore(){try{const l=(await rp("ore_elenco")).filter(o=>o.mia),m=oggi().slice(0,7),t=l.filter(o=>o.data.startsWith(m)).reduce((a,o)=>a+ +o.ore,0);$("oLista").innerHTML=l.length?`<p class="note">Questo mese: <b>${hT(t)}</b></p>`+l.slice(0,60).map(o=>`<div class="sp"><span><b>${escH(o.nomeImmobile||"")}</b><br><span class="note">${dataIt(o.data)}${o.nota?" · "+escH(o.nota):""}</span></span><b class="i">${hT(o.ore)}</b><span class="az"><button type="button" data-ox="${o.id}">Elimina</button></span></div>`).join(""):'<p class="note">Non hai ancora segnato ore.</p>'}catch(x){$("oLista").innerHTML=`<p class="note">${escH(x.message)}</p>`}}
+$("oLista").onclick=async e=>{const x=e.target.closest("[data-ox]");if(x&&confirm("Elimino queste ore?")){try{await rp("ore_elimina",{p_id:x.dataset.ox})}catch(y){alert(y.message)}ore()}};
+const USO={affitto:"In locazione",bb:"Affitti brevi",vendita:"Da vendere"};
+function vedi(){const l=immobili.filter(x=>x.dati||x.affitti||x.conti);$("zImm").hidden=io.ruolo==="socio"||!l.length;$("iLista").innerHTML=l.map(x=>{const d=x.dati||{},a=x.affitti,c=x.conti,m=oggi().slice(0,7),R=[];if(x.dati)for(const[k,n]of[["mq","m²"],["piano","Piano"],["foglio","Foglio"],["particella","Particella"],["sub","Subalterno"],["categoria","Categoria"],["vani","Vani"],["rendita","Rendita"]])if(d[k])R.push([n,escH(d[k])]);
+ if(a){R.push(["Uso",USO[a.dest]||"Da decidere"]);if(a.con?.inq)R.push(["Inquilino",escH(a.con.inq)]);if(+a.affitto)R.push(["Affitto al mese",euro(a.affitto)]);const i=a.inc?.[m]?.imp;if(+a.affitto)R.push(["Pagato questo mese",i?euro(i):"non ancora"])}
+ if(c){const t=["prezzo","notaio","imposte","agenzia","ristrutt","altreAcq"].reduce((s,k)=>s+(+c[k]||0),0);R.push(["Prezzo di acquisto",c.prezzo?euro(c.prezzo):"–"],["Lavori",c.ristrutt?euro(c.ristrutt):"–"],["Costo totale",euro(t)])}
+ return `<details class="sp" style="display:block"><summary style="cursor:pointer;min-height:44px"><b>${escH(x.nome)}</b><br><span class="note">${escH(x.indirizzo)}</span></summary>${R.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="note">${k}</span><b>${v}</b></div>`).join("")}</details>`}).join("")}
 addEventListener("hashchange",()=>{if(location.hash.startsWith("#invito="))avvio()});avvio();}
 </script></body></html>
