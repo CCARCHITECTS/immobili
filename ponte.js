@@ -1,8 +1,16 @@
 // Fa parlare le pagine dell'app con l'archivio comune: stesse chiamate db/user che l'app usa dentro Claude.
 {const ver={},code={};let ora=null,pend=0;
 const div=p=>{const i=p.lastIndexOf("/");return[p.slice(0,i),p.slice(i+1)]};
+// 24/12/2026: per valutare gli acquisti Daniele ha scelto 800 €/m² di lavori (erano 600); nelle Occasioni 1.050 tutto compreso (erano 780). Si fa una volta sola e solo sui valori rimasti quelli vecchi.
+async function lavori800(){const U="data/users/comune",L=U+"/lists/",le=r=>rp("leggi",{p_raccolta:r}),sc=async(r,d,x)=>{const e=await rp("scrivi",{p_raccolta:r,p_id:d.id,p_dati:x,p_v:d.v});if(e.conflitto)throw new Error("conflitto")};
+ if((await le(L+"passaggi")).some(d=>d.id==="lavori800"))return;
+ for(const d of await le(L+"scenari"))if(d.id==="mombasiglio60"&&d.dati.s?.costoMq===600)await sc(L+"scenari",d,{...d.dati,s:{...d.dati.s,costoMq:800}});
+ for(const d of await le(U))if(d.id==="mombasiglio60"){const p=d.dati,v=(p.voci||[]).filter(x=>x.cat==="ristrutt"&&!x.sid&&Math.abs(x.importo-61195.68)<.02);if(v.length===1){const n=81594.24;p.ristrutt=Math.round((p.ristrutt-v[0].importo+n)*100)/100;v[0].importo=n;p.t=Date.now();await sc(U,d,p)}}
+ for(const d of await le(L+"criteri"))if(d.id==="occasioni"&&d.dati.ipotesi){const i={...d.dati.ipotesi};let c=false;for(const k of["lavori","lavAff"])if(i[k]===780){i[k]=1050;c=true}if(c)await sc(L+"criteri",d,{...d.dati,ipotesi:i,t:Date.now()})}
+ await rp("scrivi",{p_raccolta:L+"passaggi",p_id:"lavori800",p_dati:{fatto:new Date().toISOString()},p_v:null})}
 const pronto=(async()=>{if(!token()){location.replace("index.html");return new Promise(()=>{})}
  const io=await rp("io");if(io.ruolo!=="socio"){location.replace("index.html");return new Promise(()=>{})}
+ try{await lavori800()}catch(e){console.warn("lavori800",e.message)}
  ora=(await rp("novita",{p_dopo:"infinity"})).ora;document.getElementById("chiSono").textContent=io.nome;return io})();
 pronto.catch(e=>avviso(e.message+" ","Ricarica"));
 function avviso(t,b){const e=document.getElementById("novita");e.innerHTML=`<span>${escH(t)}</span> <button type="button">${b}</button>`;e.hidden=false;e.querySelector("button").onclick=()=>location.reload()}
@@ -21,5 +29,5 @@ async function novita(){if(!ora||document.hidden)return;try{const n=await rp("no
 setInterval(novita,60000);document.addEventListener("visibilitychange",novita);
 addEventListener("beforeunload",e=>{if(pend)e.preventDefault()});
 // memoria del dispositivo: dentro l'archivio comune vale solo quello che c'è online
-const mem={},BOZZA="invest-immo-corrente-v1";try{const b=localStorage.getItem(BOZZA);if(b)mem[BOZZA]=b}catch(e){}
+const mem={},BOZZA="invest-immo-corrente-v1";try{const b=localStorage.getItem(BOZZA);if(b){const j=JSON.parse(b);if(j.costoMq===600&&!localStorage.getItem("lavori800")){j.costoMq=800;localStorage.setItem(BOZZA,JSON.stringify(j))}localStorage.setItem("lavori800","1");mem[BOZZA]=JSON.stringify(j)}}catch(e){}
 window.__mem={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v);if(k===BOZZA)try{localStorage.setItem(k,mem[k])}catch(e){}},removeItem:k=>{delete mem[k]}};}

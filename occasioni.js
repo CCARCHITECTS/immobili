@@ -88,7 +88,7 @@ const CAN=[16.91,16.91,13.71,12.45,13.6,11.98,14.35,12.92,12.45,12.45,11.97,10.6
 // soglie comuni a tutta l'app, dalla sezione Impostazioni
 const SO={sogliaA:5,sogliaV:20},leggiSO=v=>{for(const k in SO)if(typeof v?.[k]==="number")SO[k]=v[k]};
 const soLocali=()=>{try{leggiSO(JSON.parse(localStorage.getItem("immobili-impostazioni-v1")||"null"))}catch(e){}};soLocali();
-const PAR=[["lavori","Lavori, tutto compreso (€ al m²)",780],["registro","Imposta di registro (%)",9],["fisse","Spese fisse di acquisto (€)",4000],["vendita","Spese di vendita (%)",4],["lavAff","Lavori per affittare (€ al m²)",780],["scCan","Sconto sul canone richiesto (%)",15],["sfitto","Mesi senza inquilino all'anno",1],["gest","Costi annui a tuo carico (€ al m²)",25],["tasse","Tasse della società (%), 0 = prima delle tasse",0]];
+const PAR=[["lavori","Lavori, tutto compreso (€ al m²)",1050],["registro","Imposta di registro (%)",9],["fisse","Spese fisse di acquisto (€)",4000],["vendita","Spese di vendita (%)",4],["lavAff","Lavori per affittare (€ al m²)",1050],["scCan","Sconto sul canone richiesto (%)",15],["sfitto","Mesi senza inquilino all'anno",1],["gest","Costi annui a tuo carico (€ al m²)",25],["tasse","Tasse della società (%), 0 = prima delle tasse",0]];
 const K="occasioni-ipotesi-v1";let par={};try{par=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
 for(const [k,,v] of PAR)if(typeof par[k]!=="number")par[k]=v;
 if(par.riv!=="centrale")par.riv="prudente";

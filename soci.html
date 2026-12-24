@@ -705,7 +705,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
 <div id="stampa"></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Annulla</button></div>
 
-<script src="comune.js?v=8f345f56"></script><script src="leggi.js?v=d5d451a3"></script><script src="vie.js?v=38da4abf"></script><script src="prezzi.js?v=979ef18c"></script><script src="srl.js?v=b83ce3e5"></script><script src="ponte.js?v=292fc414"></script>
+<script src="comune.js?v=8f345f56"></script><script src="leggi.js?v=d5d451a3"></script><script src="vie.js?v=38da4abf"></script><script src="prezzi.js?v=979ef18c"></script><script src="srl.js?v=b83ce3e5"></script><script src="ponte.js?v=bdacfcc6"></script>
 <script>
 {const localStorage=window.__mem;
 const F={
@@ -1247,7 +1247,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="relO")return;const u=uni
 function vendi2(){vende();guasti()}
 // ---------- «Valuta al volo»: indirizzo, m², prezzo e subito l'offerta massima. Tutte le ipotesi sono scritte sotto ----------
 const VO={notaio:2500,mesi:10,agVen:3,speseVen:1000,tasseV:24,poss:180};let vo={ind:"",mq:0,prezzo:0,liv:"1",ag:0,zona:"",pm:0};
-const voM=l=>Math.round((LIVELLI[l][1]+LIVELLI[l][2])/20)*10;
+const voM=l=>+l===1?800:Math.round((LIVELLI[l][1]+LIVELLI[l][2])/20)*10;
 function voP(){const p={...blank(),id:"_volo",nome:vo.ind.split(",")[0].trim()||"Nuovo immobile",indirizzo:vo.ind,mq:numTxt(vo.mq),chi:"societa",stato:"valutazione",dest:"vendita",notaio:0,...VO,tasse:0,asc:true};const a=ANAG.filter(x=>x.nostra);if(a.length===1){p.tit=a[0].id;p.acquirente=a[0].nome}
  p.voci=[["prezzo",vo.prezzo,"Prezzo richiesto"],["agenzia",vo.ag,"Agenzia"],["notaio",VO.notaio,"Notaio (ipotesi)"]].filter(x=>x[1]).map(([cat,importo,desc],i)=>({id:uid()+i,cat,importo,desc,data:""}));
  if(vo.liv!==""){const l=LIVELLI[vo.liv],pm=vo.pm||voM(vo.liv),m=vo.mq;p.prev=[{id:uid()+"s",stima:true,lavoro:"Stima veloce dei lavori",imp:r2(m*pm*1.18),al:10,tec:8,impr:10,pm,liv:+vo.liv,note:`${l[0]}, ${numTxt(pm)} €/m² su ${m.toLocaleString("it-IT")} m², più 8% tecnici e 10% imprevisti`,data:oggiT()}]}
@@ -1913,8 +1913,8 @@ select(list[0]);setStatus("Non collegato: le modifiche non si salvano");
 <script>
 
 {const localStorage=window.__mem;
-const LV=[["Rinfrescata",280],["Parziale",600],["Completa",950],["Di pregio",1400]];
-const EX={ind:"",zona:"",piano:"medio",asc:true,nome:"Trilocale via esempio",prezzo:150000,mq:90,vend:"privato",tipo:"seconda",base:"pv",rendita:750,notaio:2500,agAcq:3,altreAcq:800,costoMq:600,prat:8,impr:10,ivaL:"10",mesi:10,poss:220,mutuo:0,tasso:4,vMq:3200,agVen:3,speseVen:800,obj:15,tax:true,acq:"privato",aliq:24};
+const LV=[["Rinfrescata",280],["Parziale",600],["Media",800],["Completa",950],["Di pregio",1400]];
+const EX={ind:"",zona:"",piano:"medio",asc:true,nome:"Trilocale via esempio",prezzo:150000,mq:90,vend:"privato",tipo:"seconda",base:"pv",rendita:750,notaio:2500,agAcq:3,altreAcq:800,costoMq:800,prat:8,impr:10,ivaL:"10",mesi:10,poss:220,mutuo:0,tasso:4,vMq:3200,agVen:3,speseVen:800,obj:15,tax:true,acq:"privato",aliq:24};
 const IDS=Object.keys(EX);const KEY="invest-immo-scenari-v1",KEYC="invest-immo-corrente-v1";
 const $=id=>document.getElementById("i_"+id);
 const Z=[["Centro storico (Quadrilatero, via Roma, piazza Castello)",3800,4600,2800,3300,1],["Cittadella e Centro ovest",3600,4300,3100,3400,1],["Crocetta",3200,3800,2500,2800,1],["Cit Turin",3100,3900,2400,2800,1],["Borgo Po, Gran Madre, Crimea, Cavoretto",3200,4200,2500,3000,0],["Precollina, Madonna del Pilone, Sassi",2600,3300,2000,2400,0],["San Salvario",2350,3500,2000,2200,1],["Vanchiglia, Vanchiglietta",2500,3200,1800,2200,0],["San Donato",2200,2500,1500,1800,1],["Campidoglio",2100,3100,1500,2200,1],["Borgo San Paolo, Cenisia",2000,2600,1500,1800,0],["Pozzo Strada, Parella",2000,2400,1600,1850,1],["Santa Rita, Mirafiori Nord",2000,2500,1500,1800,0],["Lingotto, Nizza Millefonti",2100,2700,1500,1900,0],["Mirafiori Sud",1500,1900,1100,1400,0],["Aurora",1700,2200,1100,1500,0],["Barriera di Milano, Regio Parco, Rebaudengo",1400,1800,900,1200,0],["Borgo Vittoria, Madonna di Campagna, Lucento, Vallette",1400,1800,1000,1300,0],["Falchera, Barca, Bertolla",1200,1500,800,1100,0]];
@@ -2058,7 +2058,7 @@ write(init);render();
 }
 
 </script>
-<script src="occasioni.js?v=fb392d1d"></script>
+<script src="occasioni.js?v=516743b2"></script>
 <script src="fatture.js?v=da0003f2"></script><script src="documenti.js?v=c01951c4"></script><script src="persone.js?v=e80bfadf"></script>
 </body>
 </html>
