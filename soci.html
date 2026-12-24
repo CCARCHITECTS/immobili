@@ -319,7 +319,7 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
    <div class="seg" id="dest" data-s="riepilogo" role="radiogroup" aria-label="Destinazione"><button type="button" role="radio" data-d="">Da decidere</button><button type="button" role="radio" data-d="affitto">In locazione</button><button type="button" role="radio" data-d="bb">B&amp;B</button><button type="button" role="radio" data-d="vendita">Lo vendo</button></div>
 
    <fieldset data-s="riepilogo" style="margin-top:16px"><legend>Quanto costa</legend><table class="fatti"><tbody id="fatti"></tbody></table></fieldset>
-   <div data-s="riepilogo dati"><p class="destq">A che punto sei?</p><div class="seg" id="stato" role="radiogroup" aria-label="Stato dell'acquisto"><button type="button" role="radio" data-st="valutazione">In valutazione</button><button type="button" role="radio" data-st="compromesso">Compromesso firmato</button><button type="button" role="radio" data-st="acquistato">Acquistato</button></div><div class="fields" id="boxComp" style="margin-top:10px" hidden><label for="f_dataComp">Data del compromesso<span class="in"><input class="t" id="f_dataComp" data-k="dataComp" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_dataRog">Rogito previsto entro<span class="in"><input class="t" id="f_dataRog" data-k="dataRog" maxlength="60" placeholder="gg/mm/aaaa"></span></label></div></div>
+   <div data-s="riepilogo dati"><p class="destq">A che punto sei?</p><div class="seg" id="stato" role="radiogroup" aria-label="Stato dell'acquisto"><button type="button" role="radio" data-st="valutazione">In valutazione</button><button type="button" role="radio" data-st="offerta">Offerta fatta</button><button type="button" role="radio" data-st="compromesso">Compromesso firmato</button><button type="button" role="radio" data-st="acquistato">Acquistato</button></div><div id="boxOff" style="margin-top:10px" hidden><div class="fields"><label for="f_offerta">Importo dell'offerta<span class="in"><input id="f_offerta" inputmode="decimal"><span>€</span></span></label><label for="f_dataOff">Data dell'offerta<span class="in"><input class="t" id="f_dataOff" data-k="dataOff" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_richiesta">Prezzo indicato prima<span class="in"><input id="f_richiesta" data-k="richiesta" inputmode="decimal"><span>€</span></span></label></div><p class="pagTot" id="offTot" style="margin-top:10px"></p></div><div class="fields" id="boxComp" style="margin-top:10px" hidden><label for="f_dataComp">Data del compromesso<span class="in"><input class="t" id="f_dataComp" data-k="dataComp" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_dataRog">Rogito previsto entro<span class="in"><input class="t" id="f_dataRog" data-k="dataRog" maxlength="60" placeholder="gg/mm/aaaa"></span></label></div></div>
    <fieldset data-s="dati"><legend>Dati catastali</legend><div class="fields" id="g_cat"></div></fieldset>
 
    <fieldset data-s="spese"><legend>Spese e fatture</legend>
@@ -604,7 +604,7 @@ const Z=[["Centro storico (Quadrilatero, via Roma, piazza Castello)",3800,4600,2
 const VCOL={cv:"#9aa5ad",acq:"#33404a",poss:"#e08a1e",int:"#d6455d",tasse:"#7b5cd6",utile:"#00a862"};
 const VLBL={cv:"Costi di vendita",acq:"Acquisto, spese e lavori",poss:"Condominio e possesso",int:"Interessi della banca",tasse:"Tasse",utile:"Utile netto"};
 const CAT=[["acquirente","Intestato a",""],["dataAcq","Data di acquisto",""],["indirizzo","Indirizzo",""],["foglio","Foglio",""],["particella","Particella",""],["sub","Subalterno",""],["categoria","Categoria",""],["classe","Classe",""],["vani","Vani",""],["zona","Zona censuaria",""],["mq","Superficie catastale","m²"],["mq2","Superficie senza aree scoperte","m²"],["rendita","Rendita catastale","€"],["descrizione","Descrizione",""],["note","Note",""]];
-const TXT=new Set([...CAT.map(c=>c[0]),"zonaTo","piano","stimaFonte","dataComp","dataRog"]);
+const TXT=new Set([...CAT.map(c=>c[0]),"zonaTo","piano","stimaFonte","dataComp","dataRog","dataOff"]);
 const COLS={sfitto:"#9aa5ad",tasse:"#7b5cd6",condominio:"#e08a1e",imu:"#d6455d",assic:"#2f80c9",manut:"#a0662b",altreCost:"#6b7a86",interessi:"#b0568f",comm:"#c98a00",pul:"#2a9d9d",gest:"#5b6fd6",ut:"#8a7a5c",utile:"#00a862"};
 const LBL={sfitto:"Mesi sfitti",tasse:"Tasse",condominio:"Condominio",imu:"IMU",assic:"Assicurazione",manut:"Manutenzione",altreCost:"Altre spese",interessi:"Interessi della banca",comm:"Commissioni dei portali",pul:"Pulizie",gest:"Gestore",ut:"Utenze e consumi",utile:"Utile netto"};
 const KEY="rendimento-immobili-v1";
@@ -697,7 +697,7 @@ function fill(){const p=cur;$("f_nome").value=p.nome;
  for(const k of TXT)$("f_"+k).value=p[k]||"";
  $("f_asc").checked=!!p.asc;
 
- $("ai").innerHTML="";ricFill();
+ $("ai").innerHTML="";$("f_offerta").value=numTxt(n0(p.prezzo));$("f_richiesta").value=numTxt(n0(p.richiesta));ricFill();
  renderVoci();$("vCom").classList.add("hide");
  $("sample").textContent=p.esempio?"Questi sono numeri di esempio: scrivi sopra i tuoi.":"";}
 
@@ -968,9 +968,9 @@ Rispondi solo con JSON in italiano semplice: {"zona":"","microzona":"","vendita_
 // ordine: elenco dei progetti (#gestione) e pagina di un progetto (#progetto/<id>/<parte>)
 const PARTI=["riepilogo","spese","dati","conti"];
 // in Gestione solo acquistati e compromessi; il resto sta nei probabili investimenti (#investimenti)
-const STATI={valutazione:"In valutazione",compromesso:"Compromesso firmato",acquistato:"Acquistato"};
+const STATI={valutazione:"In valutazione",offerta:"Offerta fatta",compromesso:"Compromesso firmato",acquistato:"Acquistato"};
 const statoDi=p=>STATI[p.stato]?p.stato:/in corso/i.test(p.dataAcq||"")?"valutazione":"acquistato";
-const inAcq=p=>statoDi(p)!=="acquistato",daValutare=p=>statoDi(p)==="valutazione",suInv=()=>location.hash==="#investimenti";
+const inAcq=p=>statoDi(p)!=="acquistato",daValutare=p=>["valutazione","offerta"].includes(statoDi(p)),suInv=()=>location.hash==="#investimenti";
 // quanto è già stato pagato di una voce: il resto è ancora da pagare
 const pagato=(p,v)=>v.sid||!inAcq(p)?n0(v.importo):Math.min(n0(v.pag),n0(v.importo));
 const totPag=p=>Math.round((p.voci||[]).reduce((a,v)=>a+pagato(p,v),0)*100)/100;
@@ -1005,7 +1005,7 @@ function bbOut(){if(dOf(cur)!=="bb")return;const r=calcB(cur);$("bb_out").innerH
 const collegato=id=>list.some(p=>p.scen===id||p.id===id);
 const DOVE={"prezzo di acquisto":"spese","spese di acquisto":"spese","costo dei lavori":"spese","se lo affitti o lo vendi":"riepilogo"};
 const piuAg=(p,k)=>{const v=k==="agenzia"?(p.voci||[]).filter(v=>v.cat===k):[];return v.length>1?`<small>${v.map(x=>esc(x.desc||"Agenzia senza nome")+": "+eur(n0(x.importo))).join("<br>")}</small>`:""};
-function pagina(){const p=cur,a=inAcq(p),mq=mqOf(p),r=rotta();$("pNome").textContent=p.nome||"Senza nome";$("pStato").textContent=STATI[statoDi(p)];$("indietro").href=daValutare(p)?"#investimenti":"#gestione";$("indietro").textContent=daValutare(p)?"‹ Probabili investimenti":"‹ Gestione immobiliare";$("boxComp").hidden=statoDi(p)!=="compromesso";$("form").classList.toggle("paga",a);$("simP").hidden=!(window.__immoScen&&window.__immoScen.ha(p.scen||p.id));$("pStato").className="badge"+(a?" acq":"");
+function pagina(){const p=cur,a=inAcq(p),mq=mqOf(p),r=rotta();$("pNome").textContent=p.nome||"Senza nome";$("pStato").textContent=STATI[statoDi(p)];$("indietro").href=daValutare(p)?"#investimenti":"#gestione";$("indietro").textContent=daValutare(p)?"‹ Probabili investimenti":"‹ Gestione immobiliare";$("boxComp").hidden=statoDi(p)!=="compromesso";$("boxOff").hidden=statoDi(p)!=="offerta";{const R=n0(p.richiesta),O=n0(p.prezzo);$("offTot").innerHTML=R&&O&&R!==O?`Conti fatti con l'offerta di <b>${eur(O)}</b>: ${eur(Math.abs(R-O))} ${O<R?"in meno":"in più"} dei <b>${eur(R)}</b> indicati prima.`:""}$("form").classList.toggle("paga",a);$("simP").hidden=!(window.__immoScen&&window.__immoScen.ha(p.scen||p.id));$("pStato").className="badge"+(a?" acq":"");
  $("pInd").textContent=[p.indirizzo,mq?mq.toLocaleString("it-IT")+" m²":""].filter(Boolean).join(" · ");
  for(const x of $("sez").children){x.href=via(p.id,x.dataset.z);x.toggleAttribute("aria-current",false);if(r&&x.dataset.z===r.sez)x.setAttribute("aria-current","true")}
  const d=dOf(p);$("sezConti").textContent=d==="affitto"?"Valore e affitto":d==="bb"?"Valore e B&B":d==="vendita"?"Valore e vendita":"Valore stimato";
@@ -1023,8 +1023,10 @@ function ordina(){const r=rotta(),p=r&&visibili().find(x=>x.id===r.id);$("elenco
 $("todo").addEventListener("click",e=>{const b=e.target.closest("[data-vai]");if(b)apri(cur,b.dataset.vai)});
 $("stato").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b||b.dataset.st===statoDi(cur))return;cur.stato=b.dataset.st;
  if(/in corso/i.test(cur.dataAcq||""))cur.dataAcq="";cur.nome=(cur.nome||"").replace(/ \(in acquisto\)$/,"");fill();changed();
- avvisa(cur.stato==="valutazione"?"Spostato in Probabili investimenti.":"Ora è in Gestione immobiliare: "+STATI[cur.stato].toLowerCase()+".")});
+ avvisa(daValutare(cur)?STATI[cur.stato]+": è in Probabili investimenti.":"Ora è in Gestione immobiliare: "+STATI[cur.stato].toLowerCase()+".")});
 $("vbody").addEventListener("click",e=>{const b=e.target.closest("[data-tutto]");if(!b)return;const v=cur.voci.find(x=>x.id===b.closest("tr").dataset.v);v.pag=n0(v.importo);renderVoci();afterVoci()});
+// l'offerta è il prezzo usato nei conti: si scrive in un posto solo
+$("f_offerta").addEventListener("input",e=>{const x=parse(e.target.value),v=(cur.voci||[]).filter(v=>v.cat==="prezzo");if(v.length>1||v[0]&&(v[0].gid||v[0].sid))return;if(v[0])v[0].importo=x;else(cur.voci=cur.voci||[]).push({id:uid(),data:"",desc:"Prezzo di acquisto",cat:"prezzo",importo:x});cur.offerta=x;syncVoci(cur);renderVoci();changed()});
 $("simP").onclick=()=>{window.__immoScen.apri(cur.scen||cur.id);location.hash="#simula"};
 // cambiano i m²: le spese comuni divise in base ai m² si ricalcolano per tutti gli immobili coinvolti
 $("form").addEventListener("change",e=>{if(e.target.dataset.k!=="mq"&&e.target.dataset.k!=="mq2")return;let n=0;
@@ -1035,7 +1037,7 @@ function avvisa(t){lastDeleted=null;$("toastTxt").textContent=t;$("undo").style.
 function openPiu(){const el=$("mPanel");el.classList.remove("hide");
  const riga=()=>`<div class="piu"><label>Nome<span class="in"><input class="t q_n" maxlength="60" placeholder="Es. Alloggio piano 2"></span></label><label>Subalterno<span class="in"><input class="t q_s" maxlength="30"></span></label><label>m²<span class="in"><input class="q_m" inputmode="decimal"></span></label><button type="button" class="btn q_x" aria-label="Togli questo immobile">×</button></div>`;
  el.innerHTML=`<h4>Acquisto di più immobili insieme</h4><p class="note" style="margin:0 0 8px">Scrivi i totali pagati: prezzo e spese si dividono da soli in base ai m² di ciascun immobile.</p>
- <div class="fields"><label class="wide">Indirizzo<span class="in"><input class="t" id="q_ind" maxlength="300"></span></label><label>Intestato a<span class="in"><input class="t" id="q_int" maxlength="300"></span></label><label>Data di acquisto<span class="in"><input class="t" id="q_data" placeholder="gg/mm/aaaa"></span></label><label>A che punto sei?<select class="sel" id="q_st"><option value="acquistato">Acquistati</option><option value="compromesso">Compromesso firmato</option><option value="valutazione">In valutazione</option></select></label></div>
+ <div class="fields"><label class="wide">Indirizzo<span class="in"><input class="t" id="q_ind" maxlength="300"></span></label><label>Intestato a<span class="in"><input class="t" id="q_int" maxlength="300"></span></label><label>Data di acquisto<span class="in"><input class="t" id="q_data" placeholder="gg/mm/aaaa"></span></label><label>A che punto sei?<select class="sel" id="q_st"><option value="acquistato">Acquistati</option><option value="compromesso">Compromesso firmato</option><option value="offerta">Offerta fatta</option><option value="valutazione">In valutazione</option></select></label></div>
  <h4 style="margin-top:16px">Immobili</h4><div id="q_r">${riga()+riga()}</div><button type="button" class="btn" id="q_add" style="margin-top:8px">+ Altro immobile</button>
  <div class="fields" style="margin-top:14px"><label>Chi acquista<select class="sel" id="q_chi"><option value="">Da scegliere</option><option value="societa">La nostra società</option><option value="prima">Persona fisica, prima casa</option><option value="seconda">Persona fisica, seconda casa</option></select></label><label>Chi vende<select class="sel" id="q_vend"><option value="privato">Un privato, o impresa senza IVA</option><option value="impresa">Impresa con IVA</option></select></label></div>
  <h4 style="margin-top:16px">Totali da dividere</h4><div class="fields">${CATV.map(([k,l])=>`<label>${l}<span class="in"><input class="q_c" data-c="${k}" inputmode="decimal"><span>€</span></span></label>`).join("")}</div>
