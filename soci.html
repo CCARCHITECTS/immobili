@@ -294,7 +294,7 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
 <section class="band" style="padding-bottom:8px">
  <div class="wrap">
   <div class="testa"><h1>Gestionale immobili</h1><div class="chi"><span id="chiSono"></span><a href="#anagrafica" data-v="anagrafica">Anagrafica</a><a href="#persone" data-v="persone">Persone</a><a href="#impostazioni" data-v="impostazioni">Impostazioni</a><button class="btn" id="bEsci" type="button">Esci</button></div></div>
-  <nav class="tabs" id="tabs" aria-label="Sezioni"><a href="#tutti" data-v="tutti">Tutti gli immobili</a><a href="#gestione" data-v="gestione">Gestione immobiliare</a><a href="#investimenti" data-v="investimenti">Probabili investimenti</a><a href="#occasioni" data-v="occasioni">Occasioni</a><a href="#spese" data-v="spese">Spese dei dipendenti</a></nav>
+  <nav class="tabs" id="tabs" aria-label="Sezioni"><a href="#tutti" data-v="tutti">Tutti gli immobili</a><a href="#gestione" data-v="gestione">Gestione immobiliare</a><a href="#investimenti" data-v="investimenti">Probabili investimenti</a><a href="#occasioni" data-v="occasioni">Occasioni</a></nav>
  </div>
 </section>
 <div class="view" data-view="gestione" id="vGest">
@@ -606,9 +606,8 @@ label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--lin
 </div></section>
 </div>
 <div class="view" data-view="anagrafica" id="vAnag" hidden><section class="band"><div class="wrap"><h2>Anagrafica</h2><p class="sub">Persone e società che comprano o fanno offerte. Sceglile poi in ogni immobile. Li vedono solo i soci.</p><div class="bar" style="margin:14px 0"><button type="button" class="btn pri2" id="anNuova">+ Nuova persona o società</button></div><div id="anL"></div></div></section></div>
-<dialog id="dAn"></dialog>
+<dialog id="dAn"></dialog><dialog id="dSp"></dialog>
 <div class="view" data-view="occasioni" id="vOcc" hidden></div>
-<div class="view" data-view="spese" id="vSpese" hidden></div>
 <div class="view" data-view="persone" id="vPersone" hidden></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Annulla</button></div>
 
@@ -823,7 +822,7 @@ function judge(){const p=cur,st=stima(p),out=[];const objT=SET.sogliaV,sA=SET.so
 const rifDi=v=>v.rif||(v.sid?"spesa:"+v.sid:"voce:"+(v.gid||v.id));const fatt=v=>`<div class="fatt" data-rif="${esc(rifDi(v))}"></div>`;
 function renderVoci(){const p=cur,opts=v=>CATV.map(([k,l])=>`<option value="${k}"${v.cat===k?" selected":""}>${l}</option>`).join("");
  const cn=v=>esc((CATV.find(c=>c[0]===v.cat)||[,""])[1]),pg=v=>`<td class="p" data-l="Già pagato"><div class="pg"><input class="n" data-f="pag" inputmode="decimal" value="${numTxt(n0(v.pag))}" aria-label="Già pagato"><button type="button" data-tutto="1" title="Segna tutto come pagato">Tutto</button></div></td>`;
- $("vbody").innerHTML=(p.voci||[]).map(v=>v.sid||v.gid?`<tr data-v="${esc(v.id)}"><td data-l="Data"><div class="fisso">${esc(v.data||"–")}</div></td><td class="d"><div class="txt">${esc(v.desc||"")}<span class="tag">${v.sid?"Segnata da "+esc(v.da2):`Spesa comune: ${eur(v.tot)} in totale, divisa ${v.crit==="mq"?"per m²":"in parti uguali"} tra ${v.ids.length} immobili`}</span></div>${fatt(v)}</td><td data-l="Categoria"><div class="fisso">${cn(v)}</div></td><td data-l="Importo"><div class="fisso n">${eur2(v.importo)}</div></td>${v.sid?`<td class="p" data-l="Già pagato"><div class="fisso n">${eur2(v.importo)}</div></td>`:pg(v)}<td>${v.sid?'<a href="#spese" class="x" title="Modifica in Spese dei dipendenti" aria-label="Modifica in Spese dei dipendenti">✎</a>':`<button type="button" class="x" data-ed="${esc(v.gid)}" title="Modifica la spesa comune" aria-label="Modifica">✎</button>`}</td></tr>`
+ $("vbody").innerHTML=(p.voci||[]).map(v=>v.sid||v.gid?`<tr data-v="${esc(v.id)}"><td data-l="Data"><div class="fisso">${esc(v.data||"–")}</div></td><td class="d"><div class="txt">${esc(v.desc||"")}<span class="tag">${v.sid?"Segnata da "+esc(v.da2):`Spesa comune: ${eur(v.tot)} in totale, divisa ${v.crit==="mq"?"per m²":"in parti uguali"} tra ${v.ids.length} immobili`}</span></div>${fatt(v)}</td><td data-l="Categoria"><div class="fisso">${cn(v)}</div></td><td data-l="Importo"><div class="fisso n">${eur2(v.importo)}</div></td>${v.sid?`<td class="p" data-l="Già pagato"><div class="fisso n">${eur2(v.importo)}</div></td>`:pg(v)}<td>${v.sid?'<button type="button" class="x" data-es="'+esc(v.sid)+'" title="Modifica o elimina la spesa" aria-label="Modifica o elimina la spesa">✎</button>':`<button type="button" class="x" data-ed="${esc(v.gid)}" title="Modifica la spesa comune" aria-label="Modifica">✎</button>`}</td></tr>`
   :`<tr data-v="${esc(v.id)}"><td data-l="Data"><input data-f="data" value="${esc(v.data||"")}" placeholder="gg/mm/aaaa" aria-label="Data"></td><td class="d"><textarea data-f="desc" rows="1" maxlength="300" placeholder="${segna(v)}" aria-label="Descrizione">${esc(v.desc||"")}</textarea>${fatt(v)}</td><td data-l="Categoria"><select data-f="cat" aria-label="Categoria">${opts(v)}</select></td><td data-l="Importo"><input class="n" data-f="importo" inputmode="decimal" value="${numTxt(n0(v.importo))}" aria-label="Importo"></td>${pg(v)}<td><button type="button" class="x" data-rm="1" title="Elimina la voce" aria-label="Elimina">×</button></td></tr>`).join("")||`<tr><td colspan="5" class="note">Nessuna spesa: aggiungi la prima voce.</td></tr>`;
  const tot=(p.voci||[]).reduce((a,v)=>a+n0(v.importo),0);
  $("vfoot").innerHTML=`<tr><td colspan="3">Totale spese</td><td style="text-align:right">${eur2(tot)}</td><td></td></tr>`;window.__fatture&&window.__fatture();}
@@ -1088,6 +1087,24 @@ function openPiu(){const el=$("mPanel");el.classList.remove("hide");
   el.classList.add("hide");const inv=daValutare(ps[0]);select(ps[0]);location.hash=inv?"#investimenti":"#gestione";scrollTo(0,0);avvisa("Creati "+ps.length+" immobili, spese divise in base ai m².")};
  if(suInv())$("q_st").value="valutazione";$("q_ind").focus();el.scrollIntoView({block:"nearest"})}
 $("piu").onclick=openPiu;
+// spese segnate dai dipendenti: si correggono qui, nella scheda dell'immobile
+$("vbody").addEventListener("click",async e=>{const b=e.target.closest("[data-es]");if(!b)return;const p=cur,sid=b.dataset.es,d=$("dSp"),v=p.voci.find(x=>x.sid===sid);if(!v)return;b.disabled=true;
+ let s,imm;try{const [l,i]=await Promise.all([rp("spese_elenco"),rp("elenco")]);s=l.find(x=>x.id===sid);imm=i}catch(x){avvisa(x.message);return}finally{b.disabled=false}
+ if(!s){avvisa("Questa spesa è stata eliminata: ricarica la pagina.");return}
+ const o=(l,k)=>l.map(c=>`<option value="${esc(c[0])}"${c[0]===k?" selected":""}>${esc(c[1])}</option>`).join("");
+ d.innerHTML=`<h3>Modifica la spesa</h3><p class="note">Segnata da ${esc(s.da)} il ${new Date(s.creata).toLocaleDateString("it-IT")}</p><form method="dialog"><div class="fields"><label>Descrizione<span class="in"><input class="t" id="moD" maxlength="200" required value="${esc(s.descr)}"></span></label><label>Fornitore<span class="in"><input class="t" id="moV" maxlength="120" value="${esc(s.fornitore)}"></span></label><label>Data<span class="in"><input class="t" type="date" id="moG" required value="${esc(s.data)}"></span></label><label>Importo<span class="in"><input id="moI" type="number" step="0.01" min="0.01" required value="${+s.importo}"><span>€</span></span></label><label>Immobile<select class="sel" id="moM">${o(imm.map(i=>[i.id,i.nome]),s.immobile)}</select></label><label>Categoria<select class="sel" id="moC">${o(CATS_SOCI,s.cat)}</select></label></div><p class="todo" id="moE" role="alert"></p><div class="bar" style="margin-top:14px"><button class="btn pri2" id="moS">Salva</button><button type="button" class="btn" id="moX">Annulla</button><button type="button" class="btn" id="moR" style="margin-left:auto">Elimina la spesa</button></div></form>`;
+ const fatto=t=>{d.close();if(cur===p)renderVoci();syncVoci(p);if(cur===p)afterVoci();else save(p);avvisa(t)};
+ $("moX").onclick=()=>d.close();
+ $("moR").onclick=async()=>{const r=$("moR");if(!r.dataset.ok){r.dataset.ok=1;r.textContent="Confermi? Elimina";return}r.disabled=true;
+  try{await rp("spesa_elimina",{p_id:sid});p.voci=p.voci.filter(x=>x.sid!==sid);fatto("Spesa eliminata.")}catch(x){$("moE").textContent=x.message;r.disabled=false}};
+ d.querySelector("form").onsubmit=async y=>{y.preventDefault();$("moS").disabled=true;const n={descr:$("moD").value.trim(),fornitore:$("moV").value.trim(),data:$("moG").value,cat:$("moC").value,importo:+$("moI").value},dove=$("moM").value;
+  try{await rp("spesa_modifica",{p_id:sid,p_immobile:dove,p_data:n.data,p_descr:n.descr,p_fornitore:n.fornitore,p_cat:n.cat,p_importo:n.importo});
+   const nv={...v,data:n.data.split("-").reverse().join("/"),desc:n.descr+(n.fornitore?" · "+n.fornitore:""),cat:n.cat,importo:n.importo};
+   if(dove===p.id){Object.assign(v,nv);fatto("Spesa aggiornata.")}
+   else{p.voci=p.voci.filter(x=>x.sid!==sid);const q=list.find(x=>x.id===dove);if(q){migraVoci(q);q.voci.push(nv);syncVoci(q);save(q)}fatto("Spesa spostata in "+(q?q.nome:"un altro immobile")+".")}
+  }catch(x){$("moE").textContent=x.message;$("moS").disabled=false}};
+ d.showModal()});
+if(location.hash==="#spese")location.replace("#tutti");
 // voce calcolata: si aggiorna nella tabella senza togliere il cursore da dove si sta scrivendo
 function mostraAuto(){const b=$("vbody"),v=(cur.voci||[]).find(x=>x.auto==="imposte"),righe=[...b.querySelectorAll("tr[data-v]")],id=new Set((cur.voci||[]).map(x=>x.id));
  for(const r of righe)if(!id.has(r.dataset.v))r.remove();
@@ -1383,6 +1400,6 @@ write(init);render();
 
 </script>
 <script src="occasioni.js?v=fb392d1d"></script>
-<script src="fatture.js?v=c5cf50c8"></script><script src="documenti.js?v=b3a65690"></script><script src="persone.js?v=cac3a658"></script>
+<script src="fatture.js?v=c5cf50c8"></script><script src="documenti.js?v=b3a65690"></script><script src="persone.js?v=e80bfadf"></script>
 </body>
 </html>
