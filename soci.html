@@ -279,6 +279,13 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
 .dg{margin:20px 0 0;font-size:15px}.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .dn{border:0;background:none;color:var(--gd);font:600 15px/1.4 Inter,sans-serif;text-align:left;padding:6px 0;cursor:pointer;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.doc small{grid-column:1;color:var(--mute);font-size:13px}.da{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:center}.da .sel{margin:0;width:12.5em}
 @media(max-width:760px){.doc{grid-template-columns:minmax(0,1fr)}.da{grid-column:1;grid-row:auto;flex-wrap:wrap}.da .sel{width:100%}}
+.quo{display:grid;grid-template-columns:minmax(0,1fr) 8em 44px;gap:8px;align-items:end;margin-top:6px}.riga .grT{color:var(--gd)}#grMsg:empty{display:none}#grOut .fatti td,#grOut .fatti th{text-align:right}#grOut .fatti td:first-child{text-align:left}
+label[for=f_acquirente]{display:none!important}dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:22px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#0008}dialog h3{margin:0 0 14px;font-size:22px}
+#mini{display:none!important}.torna{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}.torna .wrap{display:flex;align-items:center;gap:14px;padding-top:4px;padding-bottom:4px}.torna b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:15px;color:var(--mute)}.torna .indietro{white-space:nowrap}.torna .status{white-space:nowrap}
+#novita:not([hidden])~* .torna{top:64px}
+@media(max-width:600px){.torna .status{font-size:12px;max-width:6.5em;overflow:hidden;text-overflow:ellipsis}}
+.agg{display:inline-flex;align-items:center;gap:9px;border:0;background:none;color:var(--ink);font:500 15px/1.35 Inter,sans-serif;text-align:left;padding:8px 0;min-height:40px;cursor:pointer}.agg i{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--mist);color:var(--gd);font:700 16px/1 Inter,sans-serif}.agg:hover{text-decoration:underline}.fatti td{padding-top:3px;padding-bottom:3px}
+.torna{padding:0 max(5vw,16px)}#progetto .big{font-size:clamp(38px,3.7vw,52px)!important;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -286,8 +293,8 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
 <div class="mini" id="mini" aria-hidden="true"><span id="miniName"></span><span id="miniVal"></span></div>
 <section class="band" style="padding-bottom:8px">
  <div class="wrap">
-  <div class="testa"><h1>Gestionale immobili</h1><div class="chi"><span id="chiSono"></span><a href="#persone" data-v="persone">Persone</a><a href="#impostazioni" data-v="impostazioni">Impostazioni</a><button class="btn" id="bEsci" type="button">Esci</button></div></div>
-  <nav class="tabs" id="tabs" aria-label="Sezioni"><a href="#gestione" data-v="gestione">Gestione immobiliare</a><a href="#investimenti" data-v="investimenti">Probabili investimenti</a><a href="#occasioni" data-v="occasioni">Occasioni</a><a href="#spese" data-v="spese">Spese dei dipendenti</a></nav>
+  <div class="testa"><h1>Gestionale immobili</h1><div class="chi"><span id="chiSono"></span><a href="#anagrafica" data-v="anagrafica">Anagrafica</a><a href="#persone" data-v="persone">Persone</a><a href="#impostazioni" data-v="impostazioni">Impostazioni</a><button class="btn" id="bEsci" type="button">Esci</button></div></div>
+  <nav class="tabs" id="tabs" aria-label="Sezioni"><a href="#tutti" data-v="tutti">Tutti gli immobili</a><a href="#gestione" data-v="gestione">Gestione immobiliare</a><a href="#investimenti" data-v="investimenti">Probabili investimenti</a><a href="#occasioni" data-v="occasioni">Occasioni</a><a href="#spese" data-v="spese">Spese dei dipendenti</a></nav>
  </div>
 </section>
 <div class="view" data-view="gestione" id="vGest">
@@ -303,11 +310,11 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
  </div>
 </section>
 <div class="band" style="padding-top:0;padding-bottom:0"><div class="wrap"><div class="panel hide" id="mPanel"></div></div></div>
-<section class="band" id="nonTrovato" hidden><div class="wrap"><p>Caricamento…</p><a class="indietro" href="#gestione">‹ Gestione immobiliare</a></div></section>
+<section class="band" id="nonTrovato" hidden><div class="wrap"><p>Caricamento…</p><a class="indietro" href="#tutti">‹ Tutti gli immobili</a></div></section>
 <div id="progetto" data-sez="riepilogo" hidden>
+<div class="torna"><div class="wrap"><a class="indietro" id="indietro" href="#tutti">‹ Tutti gli immobili</a><b id="tNome"></b><span class="status" id="status">Caricamento…</span></div></div>
 <section class="band" style="padding-bottom:0;padding-top:12px">
  <div class="wrap">
-  <div class="bar"><a class="indietro" id="indietro" href="#gestione">‹ Gestione immobiliare</a><span class="status" id="status">Caricamento…</span></div>
   <div class="tit"><h2 id="pNome"></h2><span class="badge" id="pStato"></span></div><p class="note" id="pInd" style="font-size:15px;margin:0"></p>
   <nav class="sez" id="sez" aria-label="Parti del progetto"><a data-z="riepilogo">Riepilogo</a><a data-z="spese">Spese e fatture</a><a data-z="documenti">Documenti</a><a data-z="dati">Dati immobile</a><a data-z="conti" id="sezConti">Valore stimato</a></nav>
  </div>
@@ -319,14 +326,20 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
    <div class="name" data-s="dati"><label for="f_nome">Nome dell'immobile</label><div class="in"><input id="f_nome" data-k="nome" maxlength="60"></div></div>
    <p class="hint" id="sample"></p>
    <p class="todo" id="todo"></p>
-   <div class="chi2" data-s="riepilogo dati" id="chiBox"><p class="destq" style="margin-top:0">Chi acquista?</p>
+   <div class="chi2" data-s="riepilogo dati" id="chiBox"><p class="destq" style="margin-top:0">Come compri?</p>
     <div class="seg" id="chi" role="radiogroup" aria-label="Chi acquista"><button type="button" role="radio" data-chi="societa">La nostra società</button><button type="button" role="radio" data-chi="prima">Persona fisica, prima casa</button><button type="button" role="radio" data-chi="seconda">Persona fisica, seconda casa</button></div>
     <div id="vendBox"><p class="lab2">Chi vende?</p><div class="seg" id="vend" role="radiogroup" aria-label="Chi vende"><button type="button" role="radio" data-vend="privato">Un privato, o impresa senza IVA</button><button type="button" role="radio" data-vend="impresa">Impresa con IVA</button></div></div>
     <div class="impo" id="impo" aria-live="polite"></div></div>
+   <div data-s="riepilogo dati" id="grBox"><p class="destq" style="margin-top:0" id="titT">Di chi è?</p>
+    <div class="seg" id="gr" role="radiogroup" aria-label="Da soli o in gruppo"><button type="button" role="radio" data-gr="0">Da soli</button><button type="button" role="radio" data-gr="1">In gruppo con altri soci</button></div>
+    <div id="grSolo" style="margin-top:12px"><label for="titS"><span id="titL">Proprietario</span><select class="sel" id="titS" data-an="-1"></select></label></div>
+    <div id="grDet" hidden><p class="hint" style="margin:12px 0 8px">Scegli chi partecipa e scrivi la quota di ciascuno. I soci esterni non vedono questo sito.</p>
+     <div id="grR"></div><div class="bar" style="margin-top:8px"><button type="button" class="btn" id="grAdd">+ Altro socio</button></div><p class="note" id="grMsg" role="status"></p>
+     <div id="grOut"></div></div></div>
    <p class="destq" data-s="riepilogo" style="margin-top:0">Cosa ne fai?</p>
    <div class="seg" id="dest" data-s="riepilogo" role="radiogroup" aria-label="Destinazione"><button type="button" role="radio" data-d="">Da decidere</button><button type="button" role="radio" data-d="affitto">In locazione</button><button type="button" role="radio" data-d="bb">B&amp;B</button><button type="button" role="radio" data-d="vendita">Lo vendo</button></div>
 
-   <fieldset data-s="riepilogo" style="margin-top:16px"><legend>Quanto costa</legend><table class="fatti"><tbody id="fatti"></tbody></table></fieldset>
+   <fieldset data-s="riepilogo" id="costi" style="margin-top:16px"><legend>Quanto costa</legend><div class="bar" style="margin:0 0 6px"><button type="button" class="btn pri2" data-agg="ristrutt">+ Aggiungi una spesa</button><span class="note">oppure clicca una riga</span></div><table class="fatti"><tbody id="fatti"></tbody></table></fieldset>
    <div data-s="riepilogo dati"><p class="destq">A che punto sei?</p><div class="seg" id="stato" role="radiogroup" aria-label="Stato dell'acquisto"><button type="button" role="radio" data-st="valutazione">In valutazione</button><button type="button" role="radio" data-st="offerta">Offerta fatta</button><button type="button" role="radio" data-st="compromesso">Compromesso firmato</button><button type="button" role="radio" data-st="acquistato">Acquistato</button></div><div id="boxOff" style="margin-top:10px" hidden><div class="fields"><label for="f_offerta">Importo dell'offerta<span class="in"><input id="f_offerta" inputmode="decimal"><span>€</span></span></label><label for="f_dataOff">Data dell'offerta<span class="in"><input class="t" id="f_dataOff" data-k="dataOff" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_richiesta">Prezzo indicato prima<span class="in"><input id="f_richiesta" data-k="richiesta" inputmode="decimal"><span>€</span></span></label></div><p class="pagTot" id="offTot" style="margin-top:10px"></p></div><div class="fields" id="boxComp" style="margin-top:10px" hidden><label for="f_dataComp">Data del compromesso<span class="in"><input class="t" id="f_dataComp" data-k="dataComp" maxlength="60" placeholder="gg/mm/aaaa"></span></label><label for="f_dataRog">Rogito previsto entro<span class="in"><input class="t" id="f_dataRog" data-k="dataRog" maxlength="60" placeholder="gg/mm/aaaa"></span></label></div></div>
    <fieldset data-s="dati"><legend>Dati catastali</legend><div class="fields" id="g_cat"></div></fieldset>
 
@@ -592,6 +605,8 @@ a.riga:hover{background:var(--mist)}a.riga:focus-visible,.usi button:focus-visib
  <p class="note" id="setStatus"></p><p class="note" id="spazio"></p>
 </div></section>
 </div>
+<div class="view" data-view="anagrafica" id="vAnag" hidden><section class="band"><div class="wrap"><h2>Anagrafica</h2><p class="sub">Persone e società che comprano o fanno offerte. Sceglile poi in ogni immobile. Li vedono solo i soci.</p><div class="bar" style="margin:14px 0"><button type="button" class="btn pri2" id="anNuova">+ Nuova persona o società</button></div><div id="anL"></div></div></section></div>
+<dialog id="dAn"></dialog>
 <div class="view" data-view="occasioni" id="vOcc" hidden></div>
 <div class="view" data-view="spese" id="vSpese" hidden></div>
 <div class="view" data-view="persone" id="vPersone" hidden></div>
@@ -612,7 +627,7 @@ const F={
 const Z=[["Centro storico (Quadrilatero, via Roma, piazza Castello)",3800,4600,2800,3300,1],["Cittadella e Centro ovest",3600,4300,3100,3400,1],["Crocetta",3200,3800,2500,2800,1],["Cit Turin",3100,3900,2400,2800,1],["Borgo Po, Gran Madre, Crimea, Cavoretto",3200,4200,2500,3000,0],["Precollina, Madonna del Pilone, Sassi",2600,3300,2000,2400,0],["San Salvario",2350,3500,2000,2200,1],["Vanchiglia, Vanchiglietta",2500,3200,1800,2200,0],["San Donato",2200,2500,1500,1800,1],["Campidoglio",2100,3100,1500,2200,1],["Borgo San Paolo, Cenisia",2000,2600,1500,1800,0],["Pozzo Strada, Parella",2000,2400,1600,1850,1],["Santa Rita, Mirafiori Nord",2000,2500,1500,1800,0],["Lingotto, Nizza Millefonti",2100,2700,1500,1900,0],["Mirafiori Sud",1500,1900,1100,1400,0],["Aurora",1700,2200,1100,1500,0],["Barriera di Milano, Regio Parco, Rebaudengo",1400,1800,900,1200,0],["Borgo Vittoria, Madonna di Campagna, Lucento, Vallette",1400,1800,1000,1300,0],["Falchera, Barca, Bertolla",1200,1500,800,1100,0]];
 const VCOL={cv:"#9aa5ad",acq:"#33404a",poss:"#e08a1e",int:"#d6455d",tasse:"#7b5cd6",utile:"#00a862"};
 const VLBL={cv:"Costi di vendita",acq:"Acquisto, spese e lavori",poss:"Condominio e possesso",int:"Interessi della banca",tasse:"Tasse",utile:"Utile netto"};
-const CAT=[["acquirente","Intestato a",""],["dataAcq","Data di acquisto",""],["indirizzo","Indirizzo",""],["foglio","Foglio",""],["particella","Particella",""],["sub","Subalterno",""],["categoria","Categoria",""],["classe","Classe",""],["vani","Vani",""],["zona","Zona censuaria",""],["mq","Superficie catastale","m²"],["mq2","Superficie senza aree scoperte","m²"],["rendita","Rendita catastale","€"],["descrizione","Descrizione",""],["note","Note",""]];
+const CAT=[["acquirente","Intestato a",""],["dataAcq","Data di acquisto",""],["indirizzo","Indirizzo",""],["foglio","Foglio",""],["particella","Particella",""],["sub","Subalterno",""],["categoria","Categoria",""],["classe","Classe",""],["vani","Vani",""],["zona","Zona censuaria",""],["unita","Numero di unità (se più di una)",""],["mq","Superficie catastale","m²"],["mq2","Superficie senza aree scoperte","m²"],["rendita","Rendita catastale","€"],["descrizione","Descrizione",""],["note","Note",""]];
 const TXT=new Set([...CAT.map(c=>c[0]),"zonaTo","piano","stimaFonte","dataComp","dataRog","dataOff"]);
 const COLS={sfitto:"#9aa5ad",tasse:"#7b5cd6",condominio:"#e08a1e",imu:"#d6455d",assic:"#2f80c9",manut:"#a0662b",altreCost:"#6b7a86",interessi:"#b0568f",comm:"#c98a00",pul:"#2a9d9d",gest:"#5b6fd6",ut:"#8a7a5c",utile:"#00a862"};
 const LBL={sfitto:"Mesi sfitti",tasse:"Tasse",condominio:"Condominio",imu:"IMU",assic:"Assicurazione",manut:"Manutenzione",altreCost:"Altre spese",interessi:"Interessi della banca",comm:"Commissioni dei portali",pul:"Pulizie",gest:"Gestore",ut:"Utenze e consumi",utile:"Utile netto"};
@@ -864,7 +879,7 @@ function openMerge(){const el=$("mPanel"),vs=visibili().filter(p=>!p.esempio);el
  $("m_ok").onclick=()=>{const ids=[...$("m_ids").querySelectorAll("input:checked")].map(i=>i.value);if(ids.length<2){$("m_msg").textContent="Scegli almeno due immobili.";return}
   const ps=ids.map(id=>list.find(p=>p.id===id));ps.forEach(migraVoci);const a=ps[0];
   const sumT=k=>{const t=ps.reduce((x,p)=>x+parse(p[k]||0),0);return t?t.toLocaleString("it-IT",{maximumFractionDigits:2}):""};
-  const np={...blank(),...Object.fromEntries(["acquirente","dataAcq","indirizzo","foglio","particella","categoria","classe","zona","zonaTo","piano","asc","stimaAttMin","stimaAttMax","stimaRistMin","stimaRistMax","stimaFonte","tasse","tasseDa","tasseV","tasseVDa","lavoriDa","dest"].filter(k=>a[k]!==undefined).map(k=>[k,a[k]])),
+  const np={...blank(),...Object.fromEntries(["acquirente","dataAcq","indirizzo","foglio","particella","categoria","classe","zona","zonaTo","piano","asc","stimaAttMin","stimaAttMax","stimaRistMin","stimaRistMax","stimaFonte","tasse","tasseDa","tasseV","tasseVDa","lavoriDa","dest","gruppo","nostra","soci","tit"].filter(k=>a[k]!==undefined).map(k=>[k,a[k]])),
    id:uid(),nome:$("m_nome").value||"Progetto unito",sub:ps.map(p=>p.sub).filter(Boolean).join(" + "),mq:sumT("mq"),mq2:sumT("mq2"),vani:sumT("vani"),rendita:sumT("rendita"),
    descrizione:"Progetto che unisce "+ps.map(p=>p.nome).join(" e ")+". Dati catastali e metrature da aggiornare con il nuovo progetto.",
    note:ps.map(p=>p.note?"Da «"+p.nome+"»: "+p.note:"").filter(Boolean).join("\n\n"),
@@ -979,7 +994,7 @@ const PARTI=["riepilogo","spese","documenti","dati","conti"];
 // in Gestione solo acquistati e compromessi; il resto sta nei probabili investimenti (#investimenti)
 const STATI={valutazione:"In valutazione",offerta:"Offerta fatta",compromesso:"Compromesso firmato",acquistato:"Acquistato"};
 const statoDi=p=>STATI[p.stato]?p.stato:/in corso/i.test(p.dataAcq||"")?"valutazione":"acquistato";
-const inAcq=p=>statoDi(p)!=="acquistato",daValutare=p=>["valutazione","offerta"].includes(statoDi(p)),suInv=()=>location.hash==="#investimenti";
+const inAcq=p=>statoDi(p)!=="acquistato",daValutare=p=>["valutazione","offerta"].includes(statoDi(p)),suInv=()=>location.hash==="#investimenti",suTutti=()=>["","#","#tutti"].includes(location.hash);
 // quanto è già stato pagato di una voce: il resto è ancora da pagare
 const pagato=(p,v)=>v.sid||!inAcq(p)?n0(v.importo):Math.min(n0(v.pag),n0(v.importo));
 const totPag=p=>Math.round((p.voci||[]).reduce((a,v)=>a+pagato(p,v),0)*100)/100;
@@ -989,48 +1004,53 @@ function apri(p,sez){if(p)location.hash=via(p.id,sez)}
 const USI={affitto:"In locazione",bb:"B&B",vendita:"Da vendere","":"Da decidere"};
 const usoTxt=p=>{const d=dOf(p);return d==="affitto"?(p.attivo?"In locazione":"Da affittare"):d==="bb"?(p.attivo?"B&B aperto":"B&B da aprire"):USI[d]};
 const CHI={societa:"La nostra società",prima:"Persona fisica, prima casa",seconda:"Persona fisica, seconda casa"};
-function esito(p){const d=dOf(p);if(d==="vendita"){const v=calcV(p);return p.prezzo&&v.V?[eur(v.netto),pct(v.netto/v.C*100)+" di utile"]:["–","da completare"]}
- if(d){const r=calc(p);return p.prezzo&&rende(p)?[pct(r.netto)+" netto",eur(r.utile)+" all'anno"]:["–","da completare"]}return["–","uso da scegliere"]}
-function riga(p){const m=missing(p),mq=mqOf(p),e=esito(p),a=inAcq(p);return `<a class="riga" data-id="${esc(p.id)}" href="${esc(via(p.id))}"><span class="im"><b>${esc(p.nome||"Senza nome")}</b><small>${esc(p.indirizzo||"Indirizzo da inserire")}</small>${m.length?`<small class="manca">Da completare: ${m.length} ${m.length===1?"dato":"dati"}</small>`:""}</span>
- <span><i class="badge${a?" acq":""}">${STATI[statoDi(p)]}</i></span><span class="uso">${esc(usoTxt(p))}</span><span class="n" data-l="m²">${mq?mq.toLocaleString("it-IT"):"–"}</span><span class="n" data-l="${a?"Costo previsto":"Investito"}">${eur(calc(p).inv)}${a&&totPag(p)?`<small>pagati ${eur(totPag(p))}</small>`:""}</span><span class="n" data-l="Utile o resa"><b>${e[0]}</b><small>${e[1]}</small></span></a>`}
+function esito(p,k=1){const d=dOf(p);if(d==="vendita"){const v=calcV(p);return p.prezzo&&v.V?[eur(v.netto*k),pct(v.netto/v.C*100)+" di utile"]:["–","da completare"]}
+ if(d){const r=calc(p);return p.prezzo&&rende(p)?[pct(r.netto)+" netto",eur(r.utile*k)+" all'anno"]:["–","da completare"]}return["–","uso da scegliere"]}
+function riga(p){const m=missing(p),mq=mqOf(p),a=inAcq(p),q=nostraDi(p),k=q>0?q:1,e=esito(p,k);return `<a class="riga" data-id="${esc(p.id)}" href="${esc(via(p.id))}"><span class="im"><b>${esc(p.nome||"Senza nome")}</b><small>${esc(p.indirizzo||"Indirizzo da inserire")}${parse(p.unita||"")>1?" · "+esc(p.unita)+" unità":""}</small>${p.gruppo?`<small class="grT">In gruppo · ${q>0?"nostra parte "+(q*100).toLocaleString("it-IT",{maximumFractionDigits:2})+"%":"quota nostra da inserire"}</small>`:""}${m.length?`<small class="manca">Da completare: ${m.length} ${m.length===1?"dato":"dati"}</small>`:""}</span>
+ <span><i class="badge${a?" acq":""}">${STATI[statoDi(p)]}</i></span><span class="uso">${esc(usoTxt(p))}</span><span class="n" data-l="m²">${mq?mq.toLocaleString("it-IT"):"–"}</span><span class="n" data-l="${a?"Costo previsto":"Investito"}">${eur(calc(p).inv*k)}${p.gruppo&&calc(p).inv?`<small>${q>0?"su "+eur(calc(p).inv):"in tutto"}</small>`:""}${a&&totPag(p)?`<small>pagati ${eur(totPag(p)*k)}</small>`:""}</span><span class="n" data-l="Utile o resa"><b>${e[0]}</b><small>${e[1]}</small></span></a>`}
 // ricerca e filtri: valgono finché la pagina resta aperta
 const FI={q:"",uso:"*",stato:"",chi:""};
-$("filtri").innerHTML=`<div class="usi" id="usi" role="group" aria-label="Filtra per uso"></div><div class="filtri"><label>Cerca<span class="in"><input class="t" id="fi_q" type="search" placeholder="Nome, indirizzo, subalterno" autocomplete="off"></span></label><label id="fi_stL">Stato<select class="sel" id="fi_st"><option value="">Tutti</option><option value="compromesso">Compromesso firmato</option><option value="acquistato">Acquistato</option></select></label><label>Chi acquista<select class="sel" id="fi_chi"><option value="">Tutti</option>${Object.entries(CHI).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}<option value="-">Non indicato</option></select></label><button type="button" class="btn" id="fi_no" hidden>Togli i filtri</button></div>`;
-const passa=(p,uso=true)=>(!uso||FI.uso==="*"||dOf(p)===FI.uso)&&(suInv()||!FI.stato||statoDi(p)===FI.stato)&&(!FI.chi||(p.chi||"-")===FI.chi)&&FI.q.toLowerCase().split(/\s+/).every(w=>[p.nome,p.indirizzo,p.acquirente,p.sub,p.zonaTo,usoTxt(p)].join(" ").toLowerCase().includes(w));
+$("filtri").innerHTML=`<div class="usi" id="usi" role="group" aria-label="Filtra per uso"></div><div class="filtri"><label>Cerca<span class="in"><input class="t" id="fi_q" type="search" placeholder="Nome, indirizzo, subalterno" autocomplete="off"></span></label><label id="fi_stL">Stato<select class="sel" id="fi_st"></select></label><label><span id="fi_chiT">Proprietario</span><select class="sel" id="fi_chi"><option value="">Tutti</option></select></label><button type="button" class="btn" id="fi_no" hidden>Togli i filtri</button></div>`;
+const passa=(p,uso=true)=>(!uso||FI.uso==="*"||dOf(p)===FI.uso)&&(!FI.stato||statoDi(p)===FI.stato)&&(!FI.chi||(FI.chi==="g"?!!p.gruppo:FI.chi==="-"?!chiDi(p).length:FI.chi.startsWith("a:")?chiDi(p).some(a=>"a:"+a.id===FI.chi):p.chi===FI.chi))&&FI.q.toLowerCase().split(/\s+/).every(w=>[p.nome,p.indirizzo,p.acquirente,p.sub,p.zonaTo,usoTxt(p),STATI[statoDi(p)],...chiDi(p).map(a=>a.nome)].join(" ").toLowerCase().includes(w));
 $("usi").onclick=e=>{const b=e.target.closest("[data-u]");if(b){FI.uso=b.dataset.u;elenco()}};
 $("fi_q").oninput=e=>{FI.q=e.target.value.trim();elenco()};$("fi_st").onchange=e=>{FI.stato=e.target.value;elenco()};$("fi_chi").onchange=e=>{FI.chi=e.target.value;elenco()};
 $("fi_no").onclick=()=>{Object.assign(FI,{q:"",uso:"*",stato:"",chi:""});$("fi_q").value=$("fi_st").value=$("fi_chi").value="";elenco()};
-function elenco(){const inv=suInv(),v=visibili().filter(p=>!p.esempio&&daValutare(p)===inv);
- $("elT").textContent=inv?"Probabili investimenti":"Gestione immobiliare";
- $("elS").textContent=inv?"Gli immobili che stai valutando. Quando firmi il compromesso, cambia lo stato: passa in Gestione con tutti i suoi dati.":"Gli immobili acquistati e quelli con il compromesso firmato. Clicca una riga per aprirlo.";
- $("add").textContent=inv?"+ Nuovo immobile da valutare":"+ Nuovo immobile";$("simula").hidden=!inv;$("merge").hidden=inv;$("archive").hidden=inv;$("conf").hidden=true;$("fi_stL").hidden=inv;
- const base=v.filter(p=>passa(p,false)),L=base.filter(p=>passa(p)).sort((a,b)=>inAcq(b)-inAcq(a)||(a.nome||"").localeCompare(b.nome||"","it",{numeric:true}));
+let statiDi="";
+function elenco(){if(rotta())return;const inv=suInv(),tut=suTutti(),v=visibili().filter(p=>!p.esempio&&(tut||daValutare(p)===inv));
+ {const S=tut?Object.keys(STATI):inv?["valutazione","offerta"]:["compromesso","acquistato"],k=S.join();if(k!==statiDi){statiDi=k;$("fi_st").innerHTML='<option value="">Tutti</option>'+S.map(s=>`<option value="${s}">${STATI[s]}</option>`).join("");if(!S.includes(FI.stato))FI.stato="";$("fi_st").value=FI.stato}}
+ $("elT").textContent=tut?"Tutti gli immobili":inv?"Probabili investimenti":"Gestione immobiliare";
+ $("elS").textContent=tut?"Quelli in gestione e quelli che stai valutando. Clicca una riga per aprirla.":inv?"Gli immobili che stai valutando. Quando firmi il compromesso, cambia lo stato: passa in Gestione con tutti i suoi dati.":"Gli immobili acquistati e quelli con il compromesso firmato. Clicca una riga per aprirlo.";
+ $("add").textContent=inv?"+ Nuovo immobile da valutare":"+ Nuovo immobile";$("simula").hidden=!inv;$("fi_chiT").textContent=inv?"Chi fa l'offerta":"Proprietario";$("merge").hidden=inv;$("archive").hidden=inv;$("conf").hidden=true;
+ const base=v.filter(p=>passa(p,false)),L=base.filter(p=>passa(p)).sort((a,b)=>(tut?daValutare(a)-daValutare(b):0)||inAcq(b)-inAcq(a)||(a.nome||"").localeCompare(b.nome||"","it",{numeric:true}));
  $("usi").innerHTML=[["*","Tutti"],...["affitto","bb","vendita",""].map(k=>[k,USI[k]])].map(([k,l])=>`<button type="button" data-u="${k}" aria-pressed="${FI.uso===k}">${esc(l)} <b>${k==="*"?base.length:base.filter(p=>dOf(p)===k).length}</b></button>`).join("");
- const filtra=FI.q||FI.uso!=="*"||(FI.stato&&!inv)||FI.chi;$("fi_no").hidden=!filtra;$("filtri").hidden=!v.length;
- const sim=inv&&!filtra&&window.__immoScen?window.__immoScen.sciolti():"",T=L.reduce((a,p)=>a+calc(p).inv,0);
- $("props").innerHTML=!uidUser?'<p class="note">Caricamento…</p>':(L.length?`<div class="righe"><div class="riga capo" aria-hidden="true"><span>Immobile</span><span>Stato</span><span>Uso</span><span class="n">m²</span><span class="n">${inv?"Costo previsto":"Investito"}</span><span class="n">Utile o resa</span></div>${L.map(riga).join("")}<p class="tot"><span>${L.length} ${L.length===1?"immobile":"immobili"}</span><span>${inv?"Costo previsto":"Investito"} in totale <b>${eur(T)}</b></span></p></div>`:`<p class="note" style="margin-top:16px">${v.length?"Nessun immobile con questi filtri.":inv?"Nessun immobile in valutazione.":"Nessun immobile acquistato o con compromesso."}</p>`)+sim;}
+ const filtra=FI.q||FI.uso!=="*"||FI.stato||FI.chi;$("fi_no").hidden=!filtra;$("filtri").hidden=!v.length;
+ const sim=inv&&!filtra&&window.__immoScen?window.__immoScen.sciolti():"",som=l=>l.reduce((a,p)=>a+calc(p).inv*(nostraDi(p)||0),0),T=som(L),G=L.filter(p=>!daValutare(p)),V=L.filter(daValutare),gm=L.filter(p=>p.gruppo&&!(nostraDi(p)>0)).length,gg=L.some(p=>p.gruppo);
+ $("props").innerHTML=!uidUser?'<p class="note">Caricamento…</p>':(L.length?`<div class="righe"><div class="riga capo" aria-hidden="true"><span>Immobile</span><span>Stato</span><span>Uso</span><span class="n">m²</span><span class="n">${tut?"Costo":inv?"Costo previsto":"Investito"}</span><span class="n">Utile o resa</span></div>${L.map(riga).join("")}<p class="tot"><span>${L.length} ${L.length===1?"immobile":"immobili"}</span><span>${tut&&G.length&&V.length?`In gestione <b>${eur(som(G))}</b> · da valutare <b>${eur(som(V))}</b>${gg?"<br>solo la nostra parte":""}`:`${(tut?V.length:inv)?"Costo previsto":"Investito"} in totale${gg?", solo la nostra parte":""} <b>${eur(T)}</b>`}</span></p>${gm?`<p class="note">${gm===1?"Un'operazione di gruppo non è contata":gm+" operazioni di gruppo non sono contate"} nel totale: manca la nostra quota.</p>`:""}</div>`:`<p class="note" style="margin-top:16px">${v.length?"Nessun immobile con questi filtri.":tut?"Nessun immobile inserito.":inv?"Nessun immobile in valutazione.":"Nessun immobile acquistato o con compromesso."}</p>`)+sim;}
 const attiva=e=>{cur.attivo=e.target.checked;changed()};$("f_attA").onchange=$("f_attB").onchange=attiva;
 function bbOut(){if(dOf(cur)!=="bb")return;const r=calcB(cur);$("bb_out").innerHTML=r.incasso?`In un anno: <b>${Math.round(r.notti)}</b> notti occupate, circa <b>${Math.round(r.sogg)}</b> soggiorni, incassi <b>${eur(r.incasso)}</b>.`:""}
 const collegato=id=>list.some(p=>p.scen===id||p.id===id);
 const DOVE={"prezzo di acquisto":"spese","spese di acquisto":"spese","costo dei lavori":"spese","se lo affitti o lo vendi":"riepilogo"};
 const piuAg=(p,k)=>{const v=k==="agenzia"?(p.voci||[]).filter(v=>v.cat===k):[];return v.length>1?`<small>${v.map(x=>esc(x.desc||"Agenzia senza nome")+": "+eur(n0(x.importo))).join("<br>")}</small>`:""};
-function pagina(){const p=cur,a=inAcq(p),mq=mqOf(p),r=rotta();$("pNome").textContent=p.nome||"Senza nome";$("pStato").textContent=STATI[statoDi(p)];$("indietro").href=daValutare(p)?"#investimenti":"#gestione";$("indietro").textContent=daValutare(p)?"‹ Probabili investimenti":"‹ Gestione immobiliare";$("boxComp").hidden=statoDi(p)!=="compromesso";$("boxOff").hidden=statoDi(p)!=="offerta";{const R=n0(p.richiesta),O=n0(p.prezzo);$("offTot").innerHTML=R&&O&&R!==O?`Conti fatti con l'offerta di <b>${eur(O)}</b>: ${eur(Math.abs(R-O))} ${O<R?"in meno":"in più"} dei <b>${eur(R)}</b> indicati prima.`:""}$("form").classList.toggle("paga",a);$("simP").hidden=!(window.__immoScen&&window.__immoScen.ha(p.scen||p.id));$("pStato").className="badge"+(a?" acq":"");
+function pagina(){const p=cur,a=inAcq(p),mq=mqOf(p),r=rotta();$("pNome").textContent=p.nome||"Senza nome";$("tNome").textContent=p.nome||"Senza nome";$("pStato").textContent=STATI[statoDi(p)];$("boxComp").hidden=statoDi(p)!=="compromesso";$("boxOff").hidden=statoDi(p)!=="offerta";{const R=n0(p.richiesta),O=n0(p.prezzo);$("offTot").innerHTML=R&&O&&R!==O?`Conti fatti con l'offerta di <b>${eur(O)}</b>: ${eur(Math.abs(R-O))} ${O<R?"in meno":"in più"} dei <b>${eur(R)}</b> indicati prima.`:""}$("form").classList.toggle("paga",a);$("simP").hidden=!(window.__immoScen&&window.__immoScen.ha(p.scen||p.id));$("pStato").className="badge"+(a?" acq":"");
  $("pInd").textContent=[p.indirizzo,mq?mq.toLocaleString("it-IT")+" m²":""].filter(Boolean).join(" · ");
  for(const x of $("sez").children){x.href=via(p.id,x.dataset.z);x.toggleAttribute("aria-current",false);if(r&&x.dataset.z===r.sez)x.setAttribute("aria-current","true")}
  const d=dOf(p);$("sezConti").textContent=d==="affitto"?"Valore e affitto":d==="bb"?"Valore e B&B":d==="vendita"?"Valore e vendita":"Valore stimato";
  for(const b of $("stato").children)b.setAttribute("aria-checked",String(b.dataset.st===statoDi(p)));
  const per=k=>(p.voci||[]).filter(v=>v.cat===k).reduce((x,v)=>x+pagato(p,v),0),T=calc(p).inv,G=totPag(p);
- $("fatti").innerHTML=(a?`<tr><th></th><th>Previsto</th><th>Già pagato</th><th>Da pagare</th></tr>`:"")+CATV.filter(([k])=>n0(p[k])||!["condo","interessi","altreAcq"].includes(k)).map(([k,l])=>`<tr><td>${l}${piuAg(p,k)}</td><td>${n0(p[k])?eur(p[k]):k==="ristrutt"&&p.lavoriDa?"da inserire":"–"}</td>${a?`<td>${per(k)?eur(per(k)):"–"}</td><td>${n0(p[k])-per(k)>0?eur(p[k]-per(k)):"–"}</td>`:""}</tr>`).join("")+`<tr class="t"><td>${a?"Totale":"Investimento totale"}</td><td>${eur(T)}</td>${a?`<td>${eur(G)}</td><td>${eur(T-G)}</td>`:""}</tr>`;
+ $("fatti").innerHTML=(a?`<tr><th></th><th>Previsto</th><th>Già pagato</th><th>Da pagare</th></tr>`:"")+CATV.map(([k,l])=>`<tr><td><button type="button" class="agg" data-agg="${k}" title="Aggiungi: ${l}"><i aria-hidden="true">+</i>${l}</button>${piuAg(p,k)}</td><td>${n0(p[k])?eur(p[k]):k==="ristrutt"&&p.lavoriDa?"da inserire":"–"}</td>${a?`<td>${per(k)?eur(per(k)):"–"}</td><td>${n0(p[k])-per(k)>0?eur(p[k]-per(k)):"–"}</td>`:""}</tr>`).join("")+`<tr class="t"><td>${a?"Totale":"Investimento totale"}</td><td>${eur(T)}</td>${a?`<td>${eur(G)}</td><td>${eur(T-G)}</td>`:""}</tr>`;
  $("pagTot").innerHTML=a?`Già pagato <b>${eur2(G)}</b> · ancora da pagare <b>${eur2(Math.max(0,T-G))}</b>`:"";
  {const f=list.filter(q=>q.fusoIn===p.id||q.id===p.divisoDa).map(q=>q.id),t=x=>(x||"").toLowerCase().replace(/[\s,.]+/g," ").trim(),z=visibili().filter(q=>q.id!==p.id&&!q.esempio);
   window.__docCtx={id:p.id,ids:[p.id,...f],nomi:Object.fromEntries(z.map(q=>[q.id,q.nome||"Senza nome"])),fratelli:(t(p.indirizzo)||p.particella)?z.filter(q=>t(p.indirizzo)&&t(q.indirizzo)===t(p.indirizzo)||p.particella&&p.foglio&&q.particella===p.particella&&q.foglio===p.foglio).slice(0,5).map(q=>({id:q.id,nome:q.nome||"Senza nome"})):[]};window.__documenti?.()}
- imposte();ricOut();const m=p.esempio?[]:missing(p);$("todo").innerHTML=m.length?"Da completare: "+m.map(x=>`<button type="button" data-vai="${DOVE[x]||"conti"}">${esc(x)}</button>`).join(" "):"";}
+ imposte();ricOut();gruppo();const m=p.esempio?[]:missing(p);$("todo").innerHTML=m.length?"Da completare: "+m.map(x=>`<button type="button" data-vai="${DOVE[x]||"conti"}">${esc(x)}</button>`).join(" "):"";}
 let vista="";
-function ordina(){const r=rotta(),p=r&&visibili().find(x=>x.id===r.id);$("elenco").hidden=!!r;$("progetto").hidden=!p;$("nonTrovato").hidden=!r||!!p;const sz=r?(p&&daValutare(p)?"investimenti":"gestione"):suInv()?"investimenti":"gestione";if(!$("vGest").hidden)for(const a of document.querySelectorAll("#tabs a")){a.removeAttribute("aria-current");if(a.dataset.v===sz)a.setAttribute("aria-current","page")}
+// posizione di ogni elenco: tornando indietro si riparte da dove si era
+const POS={},chiave=()=>suTutti()?"#tutti":location.hash;try{history.scrollRestoration="manual"}catch(e){}
+addEventListener("scroll",()=>{if(vista===location.hash&&!rotta()&&!$("vGest").hidden)POS[chiave()]=scrollY},{passive:true});
+function ordina(){const r=rotta(),p=r&&visibili().find(x=>x.id===r.id);$("elenco").hidden=!!r;$("progetto").hidden=!p;$("nonTrovato").hidden=!r||!!p;const sz=r?(p&&daValutare(p)?"investimenti":"gestione"):suInv()?"investimenti":suTutti()?"tutti":"gestione";if(!$("vGest").hidden)for(const a of document.querySelectorAll("#tabs a")){a.removeAttribute("aria-current");if(a.dataset.v===sz)a.setAttribute("aria-current","page")}
  $("nonTrovato").firstElementChild.textContent=uidUser?"Questo immobile non è più nell'elenco.":"Caricamento…";
  if(p){$("progetto").dataset.sez=r.sez;if(p!==cur)select(p);else pagina()}
  $("mini").style.display=p&&r.sez==="riepilogo"?"":"none";
- if(vista!==location.hash){elenco();renderTable();vista=location.hash;$("mPanel").classList.add("hide");$("vCom").classList.add("hide");scrollTo(0,0)}}
+ if(vista!==location.hash){elenco();renderTable();vista=location.hash;$("mPanel").classList.add("hide");$("vCom").classList.add("hide");scrollTo(0,r?0:POS[chiave()]||0)}}
 $("todo").addEventListener("click",e=>{const b=e.target.closest("[data-vai]");if(b)apri(cur,b.dataset.vai)});
 $("stato").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b||b.dataset.st===statoDi(cur))return;cur.stato=b.dataset.st;
  if(/in corso/i.test(cur.dataAcq||""))cur.dataAcq="";cur.nome=(cur.nome||"").replace(/ \(in acquisto\)$/,"");fill();changed();
@@ -1093,7 +1113,69 @@ function ricOut(){const c=n0(cur.condominio),i=intAnno(cur),m=n0(cur.mesi),v=dOf
  $("r_out").innerHTML=!c&&!i?"":v&&m?`In ${m} mesi fino alla vendita: condominio <b>${eur(c*m/12)}</b>, interessi <b>${eur(i*m/12)}</b>.`:v?`Scrivi i mesi fino alla vendita in «Valore e vendita»: servono per contare queste spese.`:`All'anno: condominio <b>${eur(c)}</b>, interessi <b>${eur(i)}</b>.`}
 for(const [k,c] of [["cond","condominio"],["int","intAnno"]]){const f=()=>{const P=$("r_"+k+"P").value;cur[k+"P"]=P;cur[c]=Math.round(parse($("r_"+k).value)*(P==="mese"?12:1)*100)/100;changed();ricOut()};$("r_"+k).oninput=f;$("r_"+k+"P").onchange=f}
 $("g_ric").addEventListener("input",()=>setTimeout(ricOut));
+// ---------- anagrafica: persone e società che acquistano o fanno offerte (solo soci). È separata da chi entra nel sito ----------
+let ANAG=[];const RAC=()=>"data/users/"+uidUser+"/lists/anagrafica";
+const an=id=>ANAG.find(a=>a.id===id),nomeA=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"");
+const CAMPI={societa:[["nome","Denominazione",120],["piva","Partita IVA",13],["cf","Codice fiscale",16],["indirizzo","Sede",200],["sdi","Codice destinatario per le fatture",7],["referente","Referente",120]],persona:[["nome","Nome e cognome",120],["cf","Codice fiscale",16],["indirizzo","Indirizzo",200]]},COM=[["telefono","Telefono",40],["email","Email",120],["pec","PEC",120]];
+const campiA=t=>[...CAMPI[t],...COM];
+// nostro intestatario: scelto dall'anagrafica o, se non scelto, riconosciuto dal nome già scritto in «Intestato a»
+const titDi=p=>an(p.tit)||(p.acquirente?ANAG.find(a=>nomeA(a.nome)===nomeA(p.acquirente)):null)||null;
+const chiDi=p=>[titDi(p),...(p.gruppo?(p.soci||[]).map(s=>an(s.aid)):[])].filter(Boolean);
+async function caricaAnag(){try{ANAG=(await db.collection(RAC()).get()).docs.map(x=>x.data()).filter(a=>a&&a.id&&CAMPI[a.tipo]);ordA();filtroChi();renderProps();renderRes();vistaA()}catch(e){}}
+const ordA=()=>ANAG.sort((a,b)=>(b.nostra?1:0)-(a.nostra?1:0)||a.nome.localeCompare(b.nome,"it"));
+const opzA=(v,vuoto)=>`<option value="">${vuoto}</option>${[["Noi",a=>a.nostra],["Altri",a=>!a.nostra]].map(([l,f])=>{const x=ANAG.filter(f);return x.length?`<optgroup label="${l}">${x.map(a=>`<option value="${esc(a.id)}"${a.id===v?" selected":""}>${esc(a.nome)}</option>`).join("")}</optgroup>`:""}).join("")}<option value="+">+ Nuova persona o società…</option>`;
+function filtroChi(){const usati=new Set(visibili().flatMap(p=>chiDi(p).map(a=>a.id))),v=FI.chi;$("fi_chi").innerHTML=`<option value="">Tutti</option>${ANAG.filter(a=>usati.has(a.id)).map(a=>`<option value="a:${esc(a.id)}">${esc(a.nome)}</option>`).join("")}<option value="-">Non indicato</option><optgroup label="Tipo di acquisto"><option value="g">In gruppo con altri soci</option>${Object.entries(CHI).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</optgroup>`;$("fi_chi").value=v;if($("fi_chi").value!==v){FI.chi="";$("fi_chi").value=""}}
+// scheda di una persona o società
+let dopoA=null;
+function schedaA(a,dopo,nostra){dopoA=dopo||null;const nuovo=!a;a=a||{tipo:"persona",nostra:!!nostra};const d=$("dAn"),v={...a};
+ const disegna=()=>{d.innerHTML=`<form method="dialog" id="anF" autocomplete="off"><h3>${nuovo?"Nuova persona o società":esc(a.nome)}</h3><div class="seg" role="radiogroup" aria-label="Tipo">${[["persona","Persona"],["societa","Società"]].map(([k,l])=>`<button type="button" role="radio" data-at="${k}" aria-checked="${v.tipo===k}">${l}</button>`).join("")}</div>
+ <div class="fields" style="margin-top:14px">${campiA(v.tipo).map(([k,l,m])=>`<label${k==="indirizzo"||k==="nome"?' class="wide"':""}>${l}<span class="in"><input class="t" data-ak="${k}" maxlength="${m}" value="${esc(v[k]||"")}"${k==="nome"?" required":""}></span></label>`).join("")}<label class="wide">Note<span class="in"><textarea class="t" data-ak="note" maxlength="1000" rows="2">${esc(v.note||"")}</textarea></span></label></div>
+ <label class="chk"><input type="checkbox" id="anN"${v.nostra?" checked":""}> Siamo noi: la sua quota conta nella nostra parte</label><p class="note manca" id="anM" role="alert"></p>
+ <div class="bar"><button class="btn pri2" value="ok">Salva</button><button type="button" class="btn" id="anX">Annulla</button>${nuovo?"":'<button type="button" class="btn" id="anD" style="margin-left:auto">Elimina</button>'}</div></form>`;
+  $("anX").onclick=()=>d.close();$("anN").onchange=e=>v.nostra=e.target.checked;
+  $("anF").oninput=e=>{if(e.target.dataset.ak)v[e.target.dataset.ak]=e.target.value};
+  $("anF").onclick=e=>{const b=e.target.closest("[data-at]");if(b){v.tipo=b.dataset.at;disegna()}};
+  if($("anD"))$("anD").onclick=async()=>{const u=visibili().filter(p=>chiDi(p).some(x=>x.id===a.id));if(u.length){$("anM").textContent="Non si può eliminare: è collegata a "+u.map(p=>p.nome).join(", ")+".";return}if(!confirm(`Elimino ${a.nome} dall'anagrafica?`))return;try{await db.doc(RAC()+"/"+a.id).delete();ANAG=ANAG.filter(x=>x!==a&&x.id!==a.id);d.close();dopoS()}catch(e){$("anM").textContent="Non eliminata: riprova."}};
+  $("anF").onsubmit=async e=>{e.preventDefault();const o={id:a.id||"a"+uid(),tipo:v.tipo,nostra:!!v.nostra,t:Date.now()};for(const [k] of [...campiA(v.tipo),["note"]]){const x=String(v[k]||"").trim();if(x)o[k]=["cf","piva","sdi"].includes(k)?x.toUpperCase().replace(/\s+/g,""):x}
+   if(!o.nome){$("anM").textContent="Scrivi il nome.";return}if(ANAG.some(x=>x.id!==o.id&&nomeA(x.nome)===nomeA(o.nome))&&!confirm("Esiste già «"+o.nome+"». Ne aggiungo un'altra?"))return;
+   const st=[o.piva&&!/^(IT)?\d{11}$/.test(o.piva)?"La partita IVA di solito ha 11 cifre.":"",o.cf&&!/^(\d{11}|[A-Z0-9]{16})$/.test(o.cf)?"Il codice fiscale non ha la lunghezza giusta.":""].filter(Boolean).join(" ");if(st&&$("anM").textContent!==st+" Premi ancora Salva se è giusto così."){$("anM").textContent=st+" Premi ancora Salva se è giusto così.";return}
+   try{await db.doc(RAC()+"/"+o.id).set(o);ANAG=[...ANAG.filter(x=>x.id!==o.id),o];ordA();const f=dopoA;dopoA=null;d.close();if(f)f(o);dopoS()}catch(x){$("anM").textContent="Non salvata: riprova."}}};
+ disegna();d.showModal();d.querySelector("[data-ak=nome]").focus()}
+function dopoS(){filtroChi();grDi="";renderProps();renderRes();vistaA()}
+$("dAn").addEventListener("close",()=>{if(dopoA){dopoA=null;grDi="";gruppo()}});
+function vistaA(){$("anL").innerHTML=ANAG.length?ANAG.map(a=>{const u=visibili().filter(p=>chiDi(p).some(x=>x.id===a.id));return `<div class="doc"><button type="button" class="dn" data-ae="${esc(a.id)}">${esc(a.nome)}</button><small>${[a.tipo==="societa"?"Società":"Persona",a.nostra?"siamo noi":"socio esterno",a.piva?"P. IVA "+esc(a.piva):a.cf?"C.F. "+esc(a.cf):"",esc(a.indirizzo||""),esc(a.telefono||""),esc(a.email||"")].filter(Boolean).join(" · ")}</small><span class="da">${u.length?`<button type="button" class="btn" data-av="${esc(a.id)}">${u.length} ${u.length===1?"immobile":"immobili"}</button>`:""}<button type="button" class="btn" data-ae="${esc(a.id)}">Modifica</button></span></div>`}).join(""):'<p class="note">Ancora nessuno.</p>'}
+$("anL").onclick=e=>{const m=e.target.closest("[data-ae]"),v=e.target.closest("[data-av]");if(m)schedaA(an(m.dataset.ae));if(v){FI.chi="a:"+v.dataset.av;FI.stato="";FI.uso="*";$("fi_chi").value=FI.chi;location.hash="#tutti"}};
+$("anNuova").onclick=()=>schedaA(null);
+// ---------- operazioni di gruppo: p.gruppo, p.tit e p.nostra (chi siamo e quota), p.soci [{aid,quota}]. I totali del portafoglio contano solo la nostra parte ----------
+const quotaN=p=>n0(p.nostra)+(p.soci||[]).reduce((a,s)=>a+(an(s.aid)?.nostra?n0(s.quota):0),0);
+const nostraDi=p=>!p.gruppo?1:quotaN(p)>0?Math.min(100,quotaN(p))/100:NaN;
+const sociDi=p=>p.soci||(p.soci=[]);const nomeS=(s,i)=>an(s.aid)?.nome||"Socio "+(i+1);
+function grRighe(){const p=cur,x=(i,id,q)=>`<div class="quo" data-i="${i}"><label>${i<0?"Noi":"Socio "+(i+1)}<select class="sel" data-an="${i}">${opzA(id,i<0?"Da scegliere (noi)":"Da scegliere")}</select></label><label>Quota<span class="in"><input data-g="quota" inputmode="decimal" value="${numTxt(n0(q))}"><span>%</span></span></label>${i<0?"<span></span>":'<button type="button" class="btn" data-gx="1" aria-label="Togli questo socio">×</button>'}</div>`;
+ $("grR").innerHTML=x(-1,titDi(p)?.id,p.nostra)+sociDi(p).map((s,i)=>x(i,s.aid,s.quota)).join("")}
+let grDi="";
+function gruppo(){const p=cur,off=daValutare(p);$("titT").textContent=off?"Chi fa l'offerta?":"Chi è il proprietario?";$("titL").textContent=off?"Offerta a nome di":"Intestato a";
+ for(const b of $("gr").children)b.setAttribute("aria-checked",String((b.dataset.gr==="1")===!!p.gruppo));$("grDet").hidden=!p.gruppo;$("grSolo").hidden=!!p.gruppo;
+ if(!p.gruppo){grDi="";$("titS").innerHTML=opzA(titDi(p)?.id,"Da scegliere");return}
+ const k=p.id+"|"+sociDi(p).length;if(grDi!==k||!$("grR").contains(document.activeElement)){grRighe();grDi=k}
+ const T=Math.round((n0(p.nostra)+p.soci.reduce((a,s)=>a+n0(s.quota),0))*100)/100,q=nostraDi(p),n=x=>x.toLocaleString("it-IT",{maximumFractionDigits:2})+"%";
+ $("grMsg").textContent=!(q>0)?"Manca la nostra quota: finché non c'è, questa operazione non entra nei totali.":T<100?`Le quote fanno ${n(T)}: manca il ${n(100-T)}.`:T>100?`Le quote fanno ${n(T)}: superano 100%.`:"Le quote fanno 100%.";$("grMsg").classList.toggle("manca",!(q>0)||T!==100);
+ const r=calc(p),d=dOf(p),v=d==="vendita"?calcV(p):null,R=[["Prezzo di acquisto",n0(p.prezzo)],["Spese e lavori",r.inv-n0(p.prezzo)],["Costo totale",r.inv,1]];if(v&&p.prezzo&&v.V)R.push(["Utile netto dalla vendita",v.netto,1]);else if(d&&p.prezzo&&rende(p))R.push(["Utile netto all'anno",r.utile,1]);
+ const al=p.soci.map((s,i)=>[s,i]).filter(([s])=>n0(s.quota)>0&&!an(s.aid)?.nostra);
+ $("grOut").innerHTML=`<table class="fatti" style="margin-top:10px"><tbody><tr><th></th><th>In tutto</th><th>Nostra parte${q>0?" ("+n(q*100)+")":""}</th></tr>${R.map(([l,x,t])=>`<tr${t?' class="t"':""}><td>${l}</td><td>${eur(x)}</td><td>${q>0?eur(x*q):"–"}</td></tr>`).join("")}</tbody></table>${al.length&&r.inv?`<p class="note">Costo degli altri: ${al.map(([s,i])=>`${esc(nomeS(s,i))} ${eur(r.inv*n0(s.quota)/100)}`).join(", ")}.</p>`:""}`}
+$("gr").addEventListener("click",e=>{const b=e.target.closest("[data-gr]");if(!b)return;cur.gruppo=b.dataset.gr==="1";if(cur.gruppo&&!sociDi(cur).length)cur.soci.push({aid:"",quota:0});grDi="";changed();filtroChi()});
+$("grAdd").onclick=()=>{sociDi(cur).push({aid:"",quota:0});grDi="";changed()};
+// scelta dall'anagrafica: vale per l'intestatario unico (-1) e per ogni socio del gruppo
+$("grBox").addEventListener("change",e=>{const s=e.target.dataset.an;if(s===undefined)return;e.stopPropagation();const p=cur,i=+s,metti=a=>{const t=a?a.id:"";if(i<0){p.tit=t;p.acquirente=a?a.nome:"";$("f_acquirente").value=p.acquirente;if(a&&a.tipo==="societa")p.chi="societa";else if(a&&p.chi==="societa")p.chi="";syncVoci(p);if(p===cur){renderVoci()}}else if(p.soci[i])p.soci[i].aid=t;grDi="";
+  if(p===cur)changed();else{p.t=Date.now();save(p)}filtroChi()};
+ if(e.target.value==="+"){schedaA(null,metti,i<0);return}metti(an(e.target.value))});
+$("grR").addEventListener("input",e=>{if(e.target.dataset.g!=="quota")return;e.stopPropagation();const i=+e.target.closest(".quo").dataset.i,v=Math.min(100,Math.max(0,parse(e.target.value)));if(i<0)cur.nostra=v;else cur.soci[i].quota=v;changed()});
+$("grR").addEventListener("click",e=>{const b=e.target.closest("[data-gx]");if(!b)return;const i=+b.closest(".quo").dataset.i,s=cur.soci[i];if((s.aid||n0(s.quota))&&!confirm(`Tolgo ${nomeS(s,i)} dal gruppo?`))return;cur.soci.splice(i,1);grDi="";changed();filtroChi()});
 
+
+// dal riepilogo: un clic sulla riga apre le spese con una voce nuova già della categoria giusta
+function nuovaVoce(cat){const p=cur;p.voci=p.voci||[];let v=p.voci.find(v=>v.cat===cat&&!v.sid&&!v.gid&&!v.auto&&!n0(v.importo)&&!v.desc);if(!v){const d=new Date();v={id:uid(),data:[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,"0")).join("/")+"/"+d.getFullYear(),desc:"",cat,importo:0};p.voci.push(v)}
+ apri(p,"spese");setTimeout(()=>{renderVoci();afterVoci();const r=$("vbody").querySelector(`tr[data-v="${v.id}"]`);if(r){r.scrollIntoView({block:"center"});r.querySelector('[data-f="desc"]')?.focus({preventScroll:true})}},60)}
+$("costi").addEventListener("click",e=>{const b=e.target.closest("[data-agg]");if(b)nuovaVoce(b.dataset.agg)});
 
 // sezioni: un link in #tabs e una div .view[data-view] per ciascuna
 function showView(){const views=[...document.querySelectorAll(".view[data-view]")].map(v=>v.dataset.view);
@@ -1137,7 +1219,7 @@ select(list[0]);setStatus("Non collegato: le modifiche non si salvano");
  const id=await u.id();if(!id)return;
  const to=setTimeout(()=>setStatus("Connessione lenta: aspetta prima di modificare"),10000);
  const snap=await d.collection("data/users/"+id).get();clearTimeout(to);
- db=d;uidUser=id;
+ db=d;uidUser=id;setTimeout(caricaAnag);
  d.doc("data/users/"+id+"/lists/impostazioni/generali").get().then(sn=>{if(sn.exists){SET={...SET,...sn.data()};fillSet();renderRes()}}).catch(()=>{});
  d.collection("data/users/"+id+"/lists/scenari").get().then(ss=>{const a=ss.docs.map(x=>x.data()).filter(x=>x&&x.s).map(x=>({...x}));
   if(a.length){scenIds=new Set(a.map(x=>x.id));window.__immoScen&&window.__immoScen.load(a)}
@@ -1300,7 +1382,7 @@ write(init);render();
 }
 
 </script>
-<script src="occasioni.js?v=ed53ffff"></script>
-<script src="fatture.js?v=c5cf50c8"></script><script src="documenti.js?v=b3a65690"></script><script src="persone.js?v=84b72bb6"></script>
+<script src="occasioni.js?v=fb392d1d"></script>
+<script src="fatture.js?v=c5cf50c8"></script><script src="documenti.js?v=b3a65690"></script><script src="persone.js?v=cac3a658"></script>
 </body>
 </html>

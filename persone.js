@@ -24,5 +24,5 @@ $("peF").onsubmit=async e=>{e.preventDefault();$("peM").textContent="";const n=$
 $("peT").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const p=persone.find(x=>x.id===(b.dataset.i||b.dataset.s));try{if(b.dataset.i){if(p.entrato&&!confirm(`Creo un link per far scegliere una nuova password a ${p.nome}?`))return;invito(p.nome,(await rp("persona_invito",{p_id:p.id})).codice)}
  else{if(!b.dataset.v&&!confirm(`Tolgo l'accesso a ${p.nome}? Le spese già segnate restano.`))return;await rp("persona_stato",{p_id:p.id,p_attivo:!!b.dataset.v})}caricaP()}catch(x){$("peM").textContent=x.message}};
 $("bEsci").onclick=esci;
-const vista=()=>{const h=location.hash;if(h==="#spese")carica();else if(h==="#persone")caricaP();else if(cambiato&&(h===""||h==="#gestione"))location.reload()};
+const vista=()=>{const h=location.hash;if(h==="#spese")carica();else if(h==="#persone")caricaP();else if(cambiato&&(["","#gestione","#tutti"].includes(h)))location.reload()};
 addEventListener("hashchange",vista);vista();}
