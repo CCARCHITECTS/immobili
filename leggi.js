@@ -93,12 +93,14 @@ async function testoFoto(canvas){const w=await ocr();const r=await w.recognize(c
 async function foto(src,w,h,noi){const c=pulisci(src,w,h);let t=await testoFoto(c),o=daTesto(t,true,noi);
  if(o.incerti.includes("totale")){const wk=await ocr();await wk.setParameters({tessedit_pageseg_mode:"6"});const t2=(await wk.recognize(c)).data.text;await wk.setParameters({tessedit_pageseg_mode:"3"});const o2=daTesto(t2,true,noi);if(o2.incerti.length<o.incerti.length||(!o.totale&&o2.totale)){for(const k of ["data","fornitore"])if(!o2[k]&&o[k])o2[k]=o[k];o=o2;t=t2}}
  o.testo=t;return o}
-async function pdf(b,noi){const P=await pdfjs();let doc;try{doc=await P.getDocument({data:b}).promise}catch(e){throw new Error(/password/i.test(e.name+e.message)?"il PDF è protetto da password.":"il PDF non si apre.")}
- let t="";const np=Math.min(doc.numPages,5);for(let n=1;n<=np;n++){const it=(await(await doc.getPage(n)).getTextContent()).items.filter(i=>i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));it.sort((a,b)=>b.y-a.y||a.x-b.x);
+async function testoPdf(b,max=5){const P=await pdfjs();let doc;try{doc=await P.getDocument({data:b}).promise}catch(e){throw new Error(/password/i.test(e.name+e.message)?"il PDF è protetto da password.":"il PDF non si apre.")}
+ let t="";const np=Math.min(doc.numPages,max);for(let n=1;n<=np;n++){const it=(await(await doc.getPage(n)).getTextContent()).items.filter(i=>i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));it.sort((a,b)=>b.y-a.y||a.x-b.x);
   const R=[];for(const i of it){const r=R.find(r=>Math.abs(r.y-i.y)<Math.min(4,i.h*.45));r?r.l.push(i):R.push({y:i.y,l:[i]})}
   for(const r of R){r.l.sort((a,b)=>a.x-b.x);let s="",f=null;for(const i of r.l){if(f!==null){const g=i.x-f;s+=g>i.h*1.6?"    ":g>i.h*.12?" ":""}s+=i.s;f=i.x+i.w}t+=s+"\n"}}
- if(t.replace(/\s/g,"").length>60){const o=daTesto(t,false,noi);o.tipo="pdf";o.testo=t;return o}
- const pg=await doc.getPage(1),vp=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(4,2000/vp.width)}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),canvas:c,viewport:v}).promise;const o=await foto(c,c.width,c.height,noi);o.tipo="foto";if(doc.numPages>1)o.avvisi.push("È una scansione: ho letto solo la prima pagina.");return o}
+ return{t,doc}}
+const pagina=async doc=>{const pg=await doc.getPage(1),vp=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(4,2000/vp.width)}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),canvas:c,viewport:v}).promise;return c};
+async function pdf(b,noi){const{t,doc}=await testoPdf(b);if(t.replace(/\s/g,"").length>60){const o=daTesto(t,false,noi);o.tipo="pdf";o.testo=t;return o}
+ const c=await pagina(doc);const o=await foto(c,c.width,c.height,noi);o.tipo="foto";if(doc.numPages>1)o.avvisi.push("È una scansione: ho letto solo la prima pagina.");return o}
 async function file(f,noi=[]){const n=f.name.toLowerCase();if(!f.size)throw new Error("il file è vuoto.");let l;
  if(/\.p7m$/.test(n)){l=daXml(testoXml(daP7m(new Uint8Array(await f.arrayBuffer()))));l.forEach(o=>o.tipo="xml")}
  else if(/\.xml$/.test(n)||/xml/.test(f.type)){l=daXml(testoXml(new Uint8Array(await f.arrayBuffer())));l.forEach(o=>o.tipo="xml")}
@@ -107,7 +109,19 @@ async function file(f,noi=[]){const n=f.name.toLowerCase();if(!f.size)throw new 
  // fattura del notaio: le imposte del rogito vanno in una voce a parte
  return l.flatMap(o=>{if(!o.desc)o.desc="";if(o.cat!=="notaio"||!(o.rogito>0)||o.rogito>=o.totale)return[o];const z=(o.righe||[]).find(r=>!r.a);const k={...o,incerti:[...o.incerti],avvisi:[...o.avvisi],totale:r2(o.totale-o.rogito),righe:o.righe&&z&&z.i>=o.rogito-.01?o.righe.map(r=>r===z?{...r,i:r2(r.i-o.rogito)}:r).filter(r=>r.i>.009):null};
   if(!k.righe&&!k.incerti.includes("iva"))k.incerti.push("iva");return[k,{...o,cat:"imposte",desc:"Imposte pagate con la fattura del notaio",incerti:o.incerti.filter(x=>x!=="iva"&&x!=="cat"),avvisi:[],totale:o.rogito,righe:[{i:o.rogito,a:0,v:0}]}]})}
-return{file,daXml,daTesto,daP7m}})();
+// ---------- visura catastale ----------
+function daVisura(t){if(!/visura|servizi catastali|catasto (dei )?fabbricati/i.test(t))return[];const L=t.split("\n"),U=[],nn=s=>+String(s).replace(/\./g,"").replace(",",".");
+ const cap=s=>s.toLowerCase().replace(/(^|[\s'’.])([a-zà-ù])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Di|Del|Della|Dei|Delle|Da|E)\b/g,(m,a,o)=>o?m.toLowerCase():m),com=(/comune di:?\s+([A-ZÀ-Ù' ]{3,40}?)\s*(?:\(|$|\n|\s{3})/im.exec(t)||[])[1]||"";
+ const testa=/Foglio:?\s*(\d+)\s+(?:Particella|Mappale|Numero|Num\.?):?\s*(\d+)(?:\s+Sub(?:alterno|\.)?:?\s*(\d+))?/i.exec(t);
+ L.forEach((r,i)=>{const m=/(?<![\w\/])([A-F]\s?\/\s?\d{1,2})\s+(\d{1,2}|U)\s+([\d.,]+)\s*(vani|m[²2q]|mq)/i.exec(r);if(!m)return;const pre=(r.slice(0,m.index).match(/\d+/g)||[]).map(Number),u={categoria:m[1].replace(/\s/g,"").toUpperCase(),classe:m[2]};
+  if(/vani/i.test(m[4]))u.vani=m[3].replace(".",",");else u.consistenza=nn(m[3]);
+  // prima della categoria: [numero riga] foglio particella sub [zona censuaria] [microzona]
+  if(testa&&!U.length&&pre.includes(+testa[1])){u.foglio=testa[1];u.particella=testa[2];if(testa[3])u.sub=testa[3]}else{const q=pre[0]<30&&pre.length>3?pre.slice(1):pre;if(q.length>=3){u.foglio=String(q[0]);u.particella=String(q[1]);u.sub=String(q[2])}else if(testa){u.foglio=testa[1];u.particella=testa[2];if(testa[3])u.sub=testa[3]}}
+  const dopo=[r,...L.slice(i+1,i+6)].join("\n"),e=/(?:Euro|€)\s*([\d.]+,\d{2})/i.exec(dopo),s=/Total[ei]:?\s*(\d{1,4})(?:\s*m|\b)/i.exec(dopo);const s2=/scoperte[\s*:]*(?:[^\n]*\n)?\s*(\d{1,4})\s*m/i.exec(dopo.slice(0,dopo.search(/\n\s*(Indirizzo|Notifica)/i)+1||undefined));if(s2)u.mq2=s2[1];if(e)u.rendita=e[1];if(s)u.mq=s[1];else if(u.consistenza)u.mq=String(u.consistenza);
+  for(let k=i+1;k<Math.min(L.length,i+16);k++){const a=/^\s*(?:Indirizzo|Ubicazione)\s*:?\s+(.{6,120})$/i.exec(L[k])||/^\s*((?:VIA|CORSO|PIAZZA|VIALE|LARGO|STRADA|VICOLO)\s+.{4,100}?\bn\.?\s*\d+.*)$/.exec(L[k]);if(a){const x=a[1].replace(/\s{3,}.*$/,"").trim(),v=/^(.*?)\s+n\.?\s*([\d\w\/]+)/i.exec(x),pn=/\bPiano\s+([\w\-\/]+)/i.exec(x),sc=/\bScala\s+(\w+)/i.exec(x),it=/\bInterno\s+(\w+)/i.exec(x);if(v)u.via=cap(v[1])+" "+v[2];if(pn)u.piano=pn[1].toUpperCase();if(sc)u.scala=sc[1].toUpperCase();if(it)u.interno=it[1].toUpperCase();break}}
+  u.comune=cap(com.trim());const k=[u.foglio,u.particella,u.sub].join("/");if(!U.some(x=>[x.foglio,x.particella,x.sub].join("/")===k))U.push(u)});if(testa&&testa[3]){const x=U.filter(u=>u.foglio===testa[1]&&u.particella===testa[2]&&u.sub===testa[3]);if(x.length)return x}return U}
+async function visura(f){const{t,doc}=await testoPdf(new Uint8Array(await f.arrayBuffer()),8);if(t.replace(/\s/g,"").length>60)return{U:daVisura(t),foto:false};const c=await pagina(doc);return{U:daVisura(await testoFoto(pulisci(c,c.width,c.height))),foto:true}}
+return{visura,daVisura,file,daXml,daTesto,daP7m}})();
 // aliquota unica, più aliquote o da indicare
 const ALIQ=[["","IVA da indicare"],["22","22%"],["10","10%"],["5","5%"],["4","4%"],["0","Senza IVA"],["m","Più aliquote"]];
 const alDi=(righe,tot)=>{const l=(righe||[]).filter(r=>r.i||r.v);if(!l.length)return{al:""};if(l.length===1&&Math.abs(l[0].i*l[0].a/100-l[0].v)<.03)return{al:String(l[0].a)};return{al:"m",righe:l}};
