@@ -826,7 +826,7 @@ i.min{background:var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <div id="stampa"></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Annulla</button></div>
 
-<script src="comune.js?v=2b67fa8d"></script><script src="leggi.js?v=d5d451a3"></script><script src="vie.js?v=38da4abf"></script><script src="prezzi.js?v=979ef18c"></script><script src="srl.js?v=b83ce3e5"></script><script src="ponte.js?v=a6fbe439"></script>
+<script src="comune.js?v=2b67fa8d"></script><script src="leggi.js?v=d5d451a3"></script><script src="vie.js?v=38da4abf"></script><script src="prezzi.js?v=979ef18c"></script><script src="srl.js?v=b83ce3e5"></script><script src="ponte.js?v=94761a77"></script>
 <script>
 {const localStorage=window.__mem;
 const F={
@@ -1178,7 +1178,7 @@ $("form").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="as
 
  if(cur.esempio){delete cur.esempio;$("sample").textContent=""}
  cur.t=Date.now();renderRes();if(k!=="nome")renderProps();save(cur);});
-$("form").addEventListener("change",e=>{if(e.target.id!=="f_possS")return;e.stopPropagation();if(e.target.checked)cur.possS=true;else delete cur.possS;changed()});
+$("form").addEventListener("change",e=>{if(e.target.hasAttribute("data-inag")){e.stopPropagation();if(e.target.checked)cur.inag=true;else delete cur.inag;changed();return}if(e.target.id!=="f_possS")return;e.stopPropagation();if(e.target.checked)cur.possS=true;else delete cur.possS;changed()});
 $("form").addEventListener("focusout",e=>{const k=e.target.dataset.k;if(k&&k!=="nome"&&k!=="asc"&&!TXT.has(k))e.target.value=(k==="agVen"||k==="tasseV"||k==="tari"||k==="imu"&&cur.imuM)&&cur[k]===0?"0":numTxt(cur[k]);});
 $("add").onclick=()=>{const p=blank();p.stato=suInv()?"valutazione":"acquistato";list=list.filter(x=>!x.esempio);list.push(p);select(p);save(p);location.hash=via(p.id,"dati");setTimeout(()=>{$("f_nome").focus();$("f_nome").select()},60);};
 $("dup").onclick=()=>{const p={...cur,id:uid(),nome:cur.nome+" (copia)",t:Date.now(),creato:Date.now(),voci:(cur.voci||[]).map(v=>{const c={...v,id:uid(),rif:rifDi(v)};delete c.sid;delete c.gid;delete c.tot;delete c.ids;delete c.crit;return c})};for(const x of ["esempio","fusoDa","fusoIn","divisoIn","divisoDa","con","inc","scad","fatte","venduto","foto","chk","vers","av","ann","vis","offR","gua","prat","danni"])delete p[x];list.push(p);select(p);save(p);apri(p,"dati");};
@@ -1328,9 +1328,10 @@ function imuCalc(p){const r=parse(p.rendita||""),c=catN(p),m=imuMol(c);
  if(!(r>0))return{x:0,no:"manca la rendita catastale: scrivila in «Dati immobile»"};
  if(!m)return{x:0,no:"per la categoria "+p.categoria+" chiedi al commercialista"};
  if(!inTorino(p))return{x:0,no:"conosco solo l'aliquota di Torino: scrivi tu l'importo"};
- const q=quotaP(p);return{x:Math.round(r*1.05*m*IMU_AL/1000*q),t:`rendita ${eur2(r)} × 1,05 × ${m} × 10,6 per mille${q<1?", per la vostra quota":""}`}}
+ const q=quotaP(p);return{x:Math.round(r*1.05*m*IMU_AL/1000*q*(p.inag?.5:1)),t:`rendita ${eur2(r)} × 1,05 × ${m} × 10,6 per mille${q<1?", per la vostra quota":""}${p.inag?", metà perché inagibile e non usato: da confermare con il documento del Comune":""}`}}
 function tariCalc(p){const d=dOf(p),c=catN(p),mq=mqOf(p)*TARI_TO.sup,q=quotaP(p);
  if(d==="affitto")return{x:0,t:"la paga l'inquilino, se l'affitto dura più di 6 mesi"};
+ if(p.inag)return{x:0,t:"non dovuta finché è inagibile e non usato, se è stato dichiarato al Comune"};
  if(n0(p.altreCost)&&!n0(p.tari))return{x:0,t:"non la aggiungo: può essere già nelle «Altre spese» che hai scritto. Se non c'è, scrivila qui"};
  if(!mq)return{x:0,no:"mancano i metri quadri"};if(!inTorino(p))return{x:0,no:"conosco solo le tariffe di Torino: scrivi tu l'importo"};
  const box=c==="C6";if(!box&&c&&!/^A(?!10)/.test(c))return{x:0,no:"per la categoria "+p.categoria+" chiedi al Comune"};
@@ -1344,10 +1345,11 @@ function imuUI(){const p=cur;if(!p||!$("imuO"))return;const I=imuCalc(p),T=tariC
  for(const[k,mia,c]of[["imu",imuMia(p),I],["tari",tariMia(p),T]]){const f=$("f_"+k);f.placeholder=c.no?"":numTxt(c.x)?numTxt(c.x)+" (stima)":"0 (stima)";if(mia&&!n0(p[k])&&document.activeElement!==f)f.value="0"}
  const riga=(n,mia,v,c)=>`<li><b>${n}: ${!mia&&c.no?"da inserire":eur(v)+" all'anno"}</b>, ${mia?"scritta da te"+(c.no||Math.abs(v-c.x)<1?"":`; la mia stima è ${eur(c.x)}`):c.no?esc(c.no):"stima: "+esc(c.t)}.</li>`;
  const L=riga("IMU",imuMia(p),imuE(p),I)+riga("TARI",tariMia(p),tariE(p),T);
- $("imuO").innerHTML=`<ul class="note">${L}</ul>`;
+ const G=`<label class="chk"><input type="checkbox" data-inag${p.inag?" checked":""}> Dichiarato inagibile e non usato: IMU a metà, niente TARI</label>${p.inag?'<p class="note">Togli la spunta quando i lavori sono finiti o la casa torna in uso.</p>':""}`;
+ $("imuO").innerHTML=`<ul class="note">${L}</ul>`+G;
  const s=(imuE(p)+tariE(p))/12,d=possDentro(p);
- $("imuV").innerHTML=`<ul class="note">${L}</ul>`+(s?`<p class="note">${d?`Nel conto della vendita valgono i ${eur(n0(p.poss))} al mese che hai scritto: considero IMU e TARI già comprese.${s>n0(p.poss)?` <b>Attenzione: da sole fanno circa ${eur(s)} al mese.</b>`:""}`:`Nel conto della vendita pesano circa ${eur(s)} al mese, per ${n0(p.mesi)||0} mesi.${soc(p)?" L'IMU non riduce le tasse sull'utile della società.":""}`}</p>${n0(p.poss)?`<label class="chk"><input type="checkbox" id="f_possS"${p.possS?" checked":""}> Conta IMU e TARI in più, oltre ai ${eur(n0(p.poss))} al mese</label>`:""}`:"")
-  +(dOf(p)==="vendita"?`<p class="note">La TARI non è dovuta finché la casa è vuota, senza mobili e senza utenze allacciate, oppure durante i lavori se nessuno la usa: va dichiarato al Comune. In quel caso scrivi 0. Per una casa inagibile l'IMU può scendere della metà: chiedi al commercialista.</p>`:"")}
+ $("imuV").innerHTML=`<ul class="note">${L}</ul>`+G+(s?`<p class="note">${d?`Nel conto della vendita valgono i ${eur(n0(p.poss))} al mese che hai scritto: considero IMU e TARI già comprese.${s>n0(p.poss)?` <b>Attenzione: da sole fanno circa ${eur(s)} al mese.</b>`:""}`:`Nel conto della vendita pesano circa ${eur(s)} al mese, per ${n0(p.mesi)||0} mesi.${soc(p)?" L'IMU non riduce le tasse sull'utile della società.":""}`}</p>${n0(p.poss)?`<label class="chk"><input type="checkbox" id="f_possS"${p.possS?" checked":""}> Conta IMU e TARI in più, oltre ai ${eur(n0(p.poss))} al mese</label>`:""}`:"")
+  +(dOf(p)==="vendita"&&!p.inag?`<p class="note">La TARI non è dovuta finché la casa è vuota, senza mobili e senza utenze allacciate, oppure durante i lavori se nessuno la usa: va dichiarato al Comune. In quel caso scrivi 0.</p>`:"")}
 // ---------- pratiche edilizie e catastali: p.prat=[{id,tipo,stato,dep,prot,fine,scad,scadT,scadF,chi,nota}]; la stessa pratica (stesso id) può valere per più unità ----------
 const PRT={cila:"CILA",scia:"SCIA",pdc:"Permesso di costruire",sanatoria:"Sanatoria",catasto:"Variazione catastale (DOCFA)",agib:"Agibilità",ape:"Certificato energetico (APE)",altro:"Altra pratica"},PRS={fare:"Da fare",prep:"In preparazione",pres:"Presentata",integ:"Chieste integrazioni",ok:"Conclusa"};
 const praCon=id=>visibili().filter(p=>(p.prat||[]).some(x=>x.id===id)),praAperte=p=>(p.prat||[]).filter(x=>x.stato!=="ok");

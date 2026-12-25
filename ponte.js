@@ -18,10 +18,17 @@ async function irap279(){const U="data/users/comune",L=U+"/lists/",le=r=>rp("leg
   if(c){p.t=Date.now();await sc(U,d,p)}}
  for(const d of await le(L+"criteri"))if(d.id==="occasioni"&&d.dati.ipotesi&&!d.dati.ipotesi.tasse)await sc(L+"criteri",d,{...d.dati,ipotesi:{...d.dati.ipotesi,tasse:27.9},t:Date.now()});
  await rp("scrivi",{p_raccolta:L+"passaggi",p_id:"irap279",p_dati:{fatto:new Date().toISOString()},p_v:null})}
+// 25/12/2026: una scheda da segnare inagibile (riconosciuta dall'impronta del suo id), con il promemoria. Una volta sola.
+async function inag1(){const U="data/users/comune",P=U+"/lists/passaggi",le=r=>rp("leggi",{p_raccolta:r}),im=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+ if((await le(P)).some(d=>d.id==="inag1"))return;
+ for(const d of await le(U)){if(await im(d.id)!=="1d727c633a0aa714268124f7dce566d80bad378ea435eacb952a8a973dc05c9d")continue;const p=d.dati;p.inag=true;(p.scad=p.scad||[]).push({id:"inag1",t:"Commercialista: la riduzione IMU per inagibilità è stata comunicata al Comune a nome della società? Vale anche per la TARI",d:"2027-01-29"});p.t=Date.now();
+  const e=await rp("scrivi",{p_raccolta:U,p_id:d.id,p_dati:p,p_v:d.v});if(e.conflitto)throw new Error("conflitto")}
+ await rp("scrivi",{p_raccolta:P,p_id:"inag1",p_dati:{fatto:new Date().toISOString()},p_v:null})}
 const pronto=(async()=>{if(!token()){location.replace("index.html");return new Promise(()=>{})}
  const io=await rp("io");if(io.ruolo!=="socio"){location.replace("index.html");return new Promise(()=>{})}
  try{await lavori800()}catch(e){console.warn("lavori800",e.message)}
  try{await irap279()}catch(e){console.warn("irap279",e.message)}
+ try{await inag1()}catch(e){console.warn("inag1",e.message)}
  ora=(await rp("novita",{p_dopo:"infinity"})).ora;document.getElementById("chiSono").textContent=io.nome;return io})();
 pronto.catch(e=>avviso(e.message+" ","Ricarica"));
 function avviso(t,b){const e=document.getElementById("novita");e.innerHTML=`<span>${escH(t)}</span> <button type="button">${b}</button>`;e.hidden=false;e.querySelector("button").onclick=()=>location.reload()}
