@@ -583,12 +583,12 @@ i.min{background:var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
    <fieldset id="soloAff"><legend>Locazione</legend><label class="chk"><input type="checkbox" id="f_attA"> È già affittato</label><div class="fields" id="g_aff" style="margin-top:10px"></div></fieldset>
    <fieldset id="soloBb"><legend>Affitti brevi (Airbnb/Booking)</legend><label class="chk"><input type="checkbox" id="f_attB"> È già aperto</label><div class="fields" id="g_bb" style="margin-top:10px"></div><p class="hint">Le pulizie si contano per ogni soggiorno. Le tasse di un affitto breve dipendono da chi affitta (privato o società): chiedi l'aliquota al commercialista.</p><p id="bb_out" class="pagTot"></p></fieldset>
    <fieldset><legend>Costi di gestione all'anno</legend><div class="fields" id="g_cost"></div>
-    <p class="hint">Metti solo le spese che restano a te. Condominio e interessi della banca si scrivono in «Spese e fatture».</p></fieldset>
+    <p class="hint">Metti solo le spese che restano a te. Condominio e interessi della banca si scrivono in «Spese e fatture».</p><div id="imuO"></div></fieldset>
    </div>
    <div data-s="conti"><button type="button" class="btn" id="simP">Prova altre ipotesi nella simulazione</button></div>
    <div id="boxVen" data-s="conti">
    <fieldset><legend>Vendita</legend><div class="fields" id="g_ven"></div>
-    <p class="hint">Condominio e interessi della banca si scrivono in «Spese e fatture» e qui si contano per i mesi fino alla vendita. Se nelle altre spese di possesso avevi già messo il condominio, non riscriverlo.</p></fieldset>
+    <p class="hint">Condominio e interessi della banca si scrivono in «Spese e fatture» e qui si contano per i mesi fino alla vendita. Se nelle altre spese di possesso avevi già messo il condominio, non riscriverlo.</p><div id="imuV"></div></fieldset>
    </div>
    <fieldset data-s="conti" id="boxVe" hidden style="margin-top:16px"><legend>Vendita: annuncio, visite, offerte</legend><div class="opK" id="veK"></div><div id="veA" style="margin-top:12px"></div><div class="fields" style="margin-top:14px"><label>Annuncio pubblicato il<span class="in"><input class="t" type="date" id="ve_d"></span></label><label>Prezzo richiesto<span class="in"><input id="ve_p" inputmode="decimal"><span>€</span></span></label><label>Classe energetica<span class="in"><input class="t" id="ve_a" maxlength="20" placeholder="Es. D"></span></label><label class="wide">Testo dell'annuncio<span class="in"><textarea class="t" id="ve_t" rows="6" maxlength="4000"></textarea></span></label></div><div class="bar" style="margin-top:8px"><button type="button" class="btn" id="ve_g">Scrivi il testo dai dati</button><button type="button" class="btn" id="ve_c">Copia il testo</button></div><div id="veL"></div></fieldset>
    <fieldset data-s="conti" id="boxRe" hidden><legend>Com'è andata: previsto e reale</legend><div id="reF"></div><div id="reO" aria-live="polite"></div></fieldset>
@@ -648,10 +648,10 @@ i.min{background:var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
    <b>Rendimento lordo</b> = affitto × 12 ÷ investimento totale.<br>
    <b>Affitto incassato</b> = affitto × (12 − mesi senza inquilino).<br>
    <b>Tasse</b> = affitto incassato × percentuale (cedolare secca 21% o 10% a canone concordato per le persone fisiche; per una società l'aliquota delle sue imposte, IRES ed eventuale IRAP).<br>
-   <b>Utile netto</b> = affitto incassato − tasse − condominio − IMU − assicurazione − manutenzione − altre spese − interessi della banca.<br>
+   <b>Utile netto</b> = affitto incassato − tasse − condominio − IMU − TARI − assicurazione − manutenzione − altre spese − interessi della banca.<br>
    <b>Rendimento netto</b> = utile netto ÷ investimento totale. <b>Anni per rientrare</b> = investimento totale ÷ utile netto.<br>
    Del mutuo contano gli interessi, non il capitale restituito. Per l'affitto non si considera l'aumento di valore dell'immobile.</p>
-   <p><b>Vendita.</b> Costi totali = investimento totale + spese di possesso × mesi + interessi (prestito × tasso × mesi ÷ 12).<br>
+   <p><b>Vendita.</b> Costi totali = investimento totale + (spese di possesso + condominio, IMU e TARI) × mesi + interessi (prestito × tasso × mesi ÷ 12).<br>
    Costi di vendita = prezzo di vendita × agenzia % × 1,22 (IVA) + spese di vendita.<br>
    Utile lordo = prezzo di vendita − costi di vendita − costi totali. Tasse = utile lordo × aliquota (per una società IRES ed eventuale IRAP; per un privato che vende entro 5 anni 26% sulla plusvalenza). Utile netto = utile lordo − tasse.<br>
    Rendimento = utile netto ÷ soldi messi (costi totali − prestito). Rendimento all'anno = lo stesso riportato a 12 mesi.<br>
@@ -734,7 +734,7 @@ i.min{background:var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
           <label>Mutuo o prestito<div class="in"><input id="i_mutuo" type="number" min="0" step="1000"><span>€</span></div></label>
           <label>Tasso annuo<div class="in"><input id="i_tasso" type="number" min="0" step="0.1"><span>%</span></div></label>
         </div>
-        <p class="hint">Possesso: IMU, condominio, utenze, assicurazione. Interessi calcolati sull'intero importo per la durata.</p>
+        <p class="hint">Possesso: IMU, TARI, condominio, utenze, assicurazione. Interessi calcolati sull'intero importo per la durata.</p>
       </fieldset>
 
       <fieldset><legend>Rivendita</legend>
@@ -833,18 +833,18 @@ const F={
  acq:[["prezzo","Prezzo di acquisto","€"],["notaio","Notaio","€"],["imposte","Imposte (registro, ipotecarie, catastali, IVA)","€"],["agenzia","Agenzia","€"],["ristrutt","Ristrutturazione, lavori e arredo","€"],["altreAcq","Altre spese di acquisto","€"]],
  aff:[["affitto","Affitto al mese","€"],["sfitto","Mesi senza inquilino all'anno","mesi"],["tasse","Tasse sull'affitto (cedolare secca o imposte della società)","%"]],
  bb:[["bbNotte","Prezzo medio a notte","€"],["bbOcc","Notti occupate","%"],["bbSogg","Durata media del soggiorno","notti"],["bbComm","Commissione dei portali","%"],["bbPul","Pulizie e lavanderia a soggiorno","€"],["bbGest","Chi lo gestisce trattiene","%"],["bbUt","Utenze e consumi al mese","€"],["bbTasse","Tasse sull'incasso dell'affitto breve","%"]],
- cost:[["imu","IMU","€"],["assic","Assicurazione","€"],["manut","Manutenzione ordinaria","€"],["manutS","Manutenzione straordinaria","€"],["altreCost","Altre spese (TARI, gestione…)","€"]],
+ cost:[["imu","IMU","€"],["tari","TARI (rifiuti)","€"],["assic","Assicurazione","€"],["manut","Manutenzione ordinaria","€"],["manutS","Manutenzione straordinaria","€"],["altreCost","Altre spese (gestione…)","€"]],
  stima:[["stimaAttMin","Stato attuale, minimo","€/m²"],["stimaAttMax","Stato attuale, massimo","€/m²"],["stimaRistMin","Ristrutturato, minimo","€/m²"],["stimaRistMax","Ristrutturato, massimo","€/m²"]],
  ric:[["mutuo","Mutuo o prestito","€"],["tasso","Tasso annuo","%"],["mutA","Durata del mutuo (vuoto se paghi solo interessi)","anni"]],
- ven:[["vendita","Prezzo di vendita previsto","€"],["mesi","Mesi fino alla vendita","mesi"],["poss","Altre spese di possesso al mese (IMU, utenze)","€"],["agVen","Agenzia vendita","% + IVA"],["speseVen","Spese di vendita (APE, conformità)","€"],["tasseV","Tasse sull'utile della vendita","%"]]
+ ven:[["vendita","Prezzo di vendita previsto","€"],["mesi","Mesi fino alla vendita","mesi"],["poss","Altre spese di possesso al mese (utenze, assicurazione)","€"],["agVen","Agenzia vendita","% + IVA"],["speseVen","Spese di vendita (APE, conformità)","€"],["tasseV","Tasse sull'utile della vendita","%"]]
 };
 const Z=[["Centro storico (Quadrilatero, via Roma, piazza Castello)",3800,4600,2800,3300,1],["Cittadella e Centro ovest",3600,4300,3100,3400,1],["Crocetta",3200,3800,2500,2800,1],["Cit Turin",3100,3900,2400,2800,1],["Borgo Po, Gran Madre, Crimea, Cavoretto",3200,4200,2500,3000,0],["Precollina, Madonna del Pilone, Sassi",2600,3300,2000,2400,0],["San Salvario",2350,3500,2000,2200,1],["Vanchiglia, Vanchiglietta",2500,3200,1800,2200,0],["San Donato",2200,2500,1500,1800,1],["Campidoglio",2100,3100,1500,2200,1],["Borgo San Paolo, Cenisia",2000,2600,1500,1800,0],["Pozzo Strada, Parella",2000,2400,1600,1850,1],["Santa Rita, Mirafiori Nord",2000,2500,1500,1800,0],["Lingotto, Nizza Millefonti",2100,2700,1500,1900,0],["Mirafiori Sud",1500,1900,1100,1400,0],["Aurora",1700,2200,1100,1500,0],["Barriera di Milano, Regio Parco, Rebaudengo",1400,1800,900,1200,0],["Borgo Vittoria, Madonna di Campagna, Lucento, Vallette",1400,1800,1000,1300,0],["Falchera, Barca, Bertolla",1200,1500,800,1100,0]];
 const VCOL={cv:"#9aa5ad",acq:"#33404a",poss:"#e08a1e",int:"#d6455d",tasse:"#7b5cd6",utile:"#00a862"};
-const VLBL={cv:"Costi di vendita",acq:"Acquisto, spese e lavori",poss:"Condominio e possesso",int:"Interessi della banca",tasse:"Tasse",utile:"Utile netto"};
+const VLBL={cv:"Costi di vendita",acq:"Acquisto, spese e lavori",poss:"Condominio, IMU, TARI e possesso",int:"Interessi della banca",tasse:"Tasse",utile:"Utile netto"};
 const CAT=[["acquirente","Intestato a",""],["dataAcq","Data di acquisto",""],["indirizzo","Indirizzo",""],["pianoN","Piano, scala, interno",""],["foglio","Foglio",""],["particella","Particella",""],["sub","Subalterno",""],["categoria","Categoria",""],["classe","Classe",""],["vani","Vani",""],["zona","Zona censuaria",""],["unita","Numero di unità (se più di una)",""],["mq","Superficie catastale","m²"],["mq2","Superficie senza aree scoperte","m²"],["quotaAcq","Quota che acquisti (se non è tutto)","%"],["rendita","Rendita catastale","€"],["descrizione","Descrizione",""],["note","Note",""]];
 const TXT=new Set([...CAT.map(c=>c[0]),"zonaTo","piano","stimaFonte","dataComp","dataRog","dataOff","cond"]);
-const COLS={sfitto:"#9aa5ad",tasse:"#7b5cd6",condominio:"#e08a1e",imu:"#d6455d",assic:"#2f80c9",manut:"#a0662b",altreCost:"#6b7a86",gen:"#4f6d7a",interessi:"#b0568f",comm:"#c98a00",pul:"#2a9d9d",gest:"#5b6fd6",ut:"#8a7a5c",utile:"#00a862"};
-const LBL={sfitto:"Mesi sfitti",tasse:"Tasse",condominio:"Condominio",imu:"IMU",assic:"Assicurazione",manut:"Manutenzione",altreCost:"Altre spese",gen:"Spese generali della società",interessi:"Interessi della banca",comm:"Commissioni dei portali",pul:"Pulizie",gest:"Gestore",ut:"Utenze e consumi",utile:"Utile netto"};
+const COLS={sfitto:"#9aa5ad",tasse:"#7b5cd6",condominio:"#e08a1e",imu:"#d6455d",assic:"#2f80c9",manut:"#a0662b",tari:"#8d6e97",altreCost:"#6b7a86",gen:"#4f6d7a",interessi:"#b0568f",comm:"#c98a00",pul:"#2a9d9d",gest:"#5b6fd6",ut:"#8a7a5c",utile:"#00a862"};
+const LBL={sfitto:"Mesi sfitti",tasse:"Tasse",condominio:"Condominio",imu:"IMU",tari:"TARI",assic:"Assicurazione",manut:"Manutenzione",altreCost:"Altre spese",gen:"Spese generali della società",interessi:"Interessi della banca",comm:"Commissioni dei portali",pul:"Pulizie",gest:"Gestore",ut:"Utenze e consumi",utile:"Utile netto"};
 const KEY="rendimento-immobili-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -899,20 +899,20 @@ const chipIva=v=>v.sid||!n0(v.importo)?"":`<button type="button" class="ivB${iva
 
 const visibili=()=>list.filter(p=>!p.fusoIn&&!(p.divisoIn&&p.divisoIn.length));
 function calcB(p){const inv=CATK.reduce((a,k)=>a+n0(p[k]),0),notti=365*Math.min(100,Math.max(0,n0(p.bbOcc)))/100,sogg=notti/(n0(p.bbSogg)||1),incasso=notti*n0(p.bbNotte);
- const comm=incasso*n0(p.bbComm)/100,pul=sogg*n0(p.bbPul),gest=incasso*n0(p.bbGest)/100,ut=n0(p.bbUt)*12,tasse=soc(p)?incasso?affittoSrl({canone:incasso,rendita:parse(p.rendita||""),condominio:p.condominio,imu:p.imu,manutenzioneOrdinaria:n0(p.manut)+n0(p.manutS),assicurazione:p.assic,altre:n0(p.altreCost)+comm+pul+gest+ut,interessi:intAnno(p),costoImmobile:inv},"strumentale").imposte:0:incasso*n0(p.bbTasse)/100;
- const costi=comm+pul+gest+ut+tasse+n0(p.condominio)+n0(p.imu)+n0(p.assic)+n0(p.manut)+n0(p.manutS)+n0(p.altreCost)+intAnno(p),utile=incasso-costi;
+ const comm=incasso*n0(p.bbComm)/100,pul=sogg*n0(p.bbPul),gest=incasso*n0(p.bbGest)/100,ut=n0(p.bbUt)*12,tasse=soc(p)?incasso?affittoSrl({canone:incasso,rendita:parse(p.rendita||""),condominio:p.condominio,imu:imuE(p),manutenzioneOrdinaria:n0(p.manut)+n0(p.manutS),assicurazione:p.assic,altre:n0(p.altreCost)+tariE(p)+comm+pul+gest+ut,interessi:intAnno(p),costoImmobile:inv},"strumentale").imposte:0:incasso*n0(p.bbTasse)/100;
+ const costi=comm+pul+gest+ut+tasse+n0(p.condominio)+imuE(p)+tariE(p)+n0(p.assic)+n0(p.manut)+n0(p.manutS)+n0(p.altreCost)+intAnno(p),utile=incasso-costi;
  return{inv,pieno:incasso,incasso,tasse,costi,utile,notti,sogg,lordo:p.prezzo?incasso/inv*100:NaN,netto:p.prezzo?utile/inv*100:NaN,anni:utile>0&&p.prezzo?inv/utile:Infinity,
-  parti:{comm,pul,gest,ut,tasse,condominio:n0(p.condominio),imu:n0(p.imu),assic:n0(p.assic),manut:n0(p.manut)+n0(p.manutS),altreCost:n0(p.altreCost),interessi:intAnno(p),utile}}}
+  parti:{comm,pul,gest,ut,tasse,condominio:n0(p.condominio),imu:imuE(p),tari:tariE(p),assic:n0(p.assic),manut:n0(p.manut)+n0(p.manutS),altreCost:n0(p.altreCost),interessi:intAnno(p),utile}}}
 const rende=p=>dOf(p)==="bb"?n0(p.bbNotte)&&n0(p.bbOcc):n0(p.affitto);
 const calc=p=>dOf(p)==="bb"?calcB(p):calcA(p);
 function calcA(p){if(soc(p))return calcSrl(p);
  const inv=CATK.reduce((a,k)=>a+n0(p[k]),0);
  const pieno=p.affitto*12, mesi=Math.min(12,Math.max(0,p.sfitto));
  const incasso=p.affitto*(12-mesi), tasse=incasso*p.tasse/100;
- const costi=tasse+p.condominio+p.imu+p.assic+p.manut+n0(p.manutS)+p.altreCost+intAnno(p);
+ const costi=tasse+p.condominio+imuE(p)+tariE(p)+p.assic+p.manut+n0(p.manutS)+p.altreCost+intAnno(p);
  const utile=incasso-costi;
  return {inv,pieno,incasso,tasse,costi,utile,lordo:p.prezzo?pieno/inv*100:NaN,netto:p.prezzo?utile/inv*100:NaN,anni:utile>0&&p.prezzo?inv/utile:Infinity,
-  parti:{sfitto:pieno-incasso,tasse,condominio:p.condominio,imu:p.imu,assic:p.assic,manut:p.manut+n0(p.manutS),altreCost:p.altreCost,interessi:intAnno(p),utile}};
+  parti:{sfitto:pieno-incasso,tasse,condominio:p.condominio,imu:imuE(p),tari:tariE(p),assic:p.assic,manut:p.manut+n0(p.manutS),altreCost:p.altreCost,interessi:intAnno(p),utile}};
 }
 
 const n0=v=>+v||0;
@@ -920,12 +920,12 @@ const SETKEY="immobili-impostazioni-v1";let SET={sogliaA:5,sogliaV:20,ivaDetr:fa
 try{SET={...SET,...JSON.parse(localStorage.getItem(SETKEY)||"{}")}}catch(e){}
 function calcV(p){
  const inv=CATK.reduce((a,k)=>a+n0(p[k]),0);
- const mesi=n0(p.mesi),poss=mesi*(n0(p.poss)+n0(p.condominio)/12),int=intAnno(p)*mesi/12;
+ const mesi=n0(p.mesi),imuN=soc(p)?mesi*imuV(p)/12:0,poss=mesi*(n0(p.poss)+(n0(p.condominio)+imuV(p)+tariV(p))/12),int=intAnno(p)*mesi/12;
  const C=inv+poss+int,V=n0(p.vendita),a=agV(p)/100*1.22,t=aliqV(p)/100;
- const cv=V*a+n0(p.speseVen),lordo=V-cv-C,tasse=Math.max(0,lordo)*t,netto=lordo-tasse;
+ const cv=V*a+n0(p.speseVen),lordo=V-cv-C,tasse=Math.max(0,lordo+imuN)*t,netto=lordo-tasse;
  const cap=Math.max(1,C-n0(p.mutuo)),ok=p.prezzo&&V;
  const roi=ok?netto/cap:NaN,roiY=ok&&mesi&&roi>-1?(Math.pow(1+roi,12/mesi)-1):NaN;
- const be=a<1?(C+n0(p.speseVen))/(1-a):NaN,vo=a<1&&t<1?(C+n0(p.speseVen)+SET.sogliaV/100*C/(1-t))/(1-a):NaN;
+ const xi=t<1?t*imuN/(1-t):0,be=a<1?(C+n0(p.speseVen)+xi)/(1-a):NaN,vo=a<1&&t<1?(C+n0(p.speseVen)+SET.sogliaV/100*C/(1-t)+xi)/(1-a):NaN;
  return {inv,C,V,cv,poss,int,lordo,tasse,netto,cap,roi,roiY,be,vo,mesi,parti:{cv,acq:inv,poss,int,tasse,utile:netto}};
 }
 function zfac(p){let f=1;if(p.piano==="terra")f-=.08;if(p.piano==="attico")f+=.08;if(!p.asc&&(p.piano==="alto"||p.piano==="attico"))f-=.12;return f}
@@ -1126,7 +1126,7 @@ function openSplit(){const el=$("mPanel"),p=cur;el.classList.remove("hide");
  $("s_ok").onclick=()=>{const m=[...$("s_units").querySelectorAll("input.u")].map(i=>parse(i.value)),sm=m.reduce((a,b)=>a+b,0);if(!sm||m.some(x=>!x)){$("s_msg").textContent="Metti i m² di ogni unità.";return}
   migraVoci(p);const kids=m.map((q,i)=>{const sh=q/sm;const k={...p,id:uid(),nome:p.nome+" – unità "+(i+1),mq:numTxt(q),mq2:"",sub:"da definire",vani:"",rendita:"",fusoDa:undefined,fusoIn:undefined,divisoIn:undefined,
    voci:(p.voci||[]).map(v=>({id:uid(),data:v.data,desc:v.desc+" (quota "+(sh*100).toLocaleString("it-IT",{maximumFractionDigits:1})+"%)",cat:v.cat,importo:Math.round(n0(v.importo)*sh*100)/100,rif:rifDi(v),da:p.id})),
-   divisoDa:p.id,descrizione:"Unità "+(i+1)+" ricavata da «"+p.nome+"». Dati catastali da aggiornare.",t:Date.now(),creato:Date.now()+i};for(const x of ["fusoDa","fusoIn","divisoIn","danni","prev","lavDi","con","inc","scad","fatte","venduto","foto","vers","av","ann","vis","offR","gua"])delete k[x];syncVoci(k);return k});
+   divisoDa:p.id,descrizione:"Unità "+(i+1)+" ricavata da «"+p.nome+"». Dati catastali da aggiornare.",t:Date.now(),creato:Date.now()+i};for(const x of ["fusoDa","fusoIn","divisoIn","danni","prev","lavDi","con","inc","scad","fatte","venduto","foto","vers","av","ann","vis","offR","gua"])delete k[x];if(n0(k.imu))k.imu=r2(n0(k.imu)*sh);if(n0(k.tari))k.tari=r2(n0(k.tari)*sh);syncVoci(k);return k});
   p.divisoIn=kids.map(k=>k.id);p.t=Date.now();save(p);kids.forEach(k=>{list.push(k);save(k)});el.classList.add("hide");select(kids[0]);location.hash="#gestione";};}
 function unsplit(id){const p=list.find(x=>x.id===id);if(!p)return;for(const kid of p.divisoIn.map(i=>list.find(x=>x.id===i)).filter(Boolean)){list.splice(list.indexOf(kid),1);remove(kid)}delete p.divisoIn;p.t=Date.now();save(p);select(p);}
 $("merge").onclick=openMerge;$("split").onclick=openSplit;
@@ -1171,14 +1171,15 @@ $("zInfo").addEventListener("click",e=>{const b=e.target.closest("[data-use]");i
 $("ai").addEventListener("click",e=>{const b=e.target.closest("[data-use]");if(b){cur.vendita=+b.dataset.use;$("f_vendita").value=numTxt(cur.vendita);changed();}});
 $("form").addEventListener("change",e=>{const k=e.target.dataset.k;if(k==="asc"){cur.asc=e.target.checked;changed();}else if(k==="zonaTo"||k==="piano"){cur[k]=e.target.value;delete cur[k==="piano"?"pianoAuto":"zonaAuto"];if(!cur[k])luogo(cur);changed();}});
 $("form").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="asc"||k==="zonaTo"||k==="piano")return;
- if(k==="nome"){cur.nome=e.target.value;renderProps();}else if(TXT.has(k)){cur[k]=e.target.value;if(["indirizzo","pianoN","descrizione"].includes(k))luogo(cur)}else if((k==="agVen"||k==="tasseV")&&!e.target.value.trim())delete cur[k];else cur[k]=parse(e.target.value);
+ if(k==="nome"){cur.nome=e.target.value;renderProps();}else if(TXT.has(k)){cur[k]=e.target.value;if(["indirizzo","pianoN","descrizione"].includes(k))luogo(cur)}else if(k==="imu"){const y=e.target.value.trim();cur.imu=parse(y)||0;if(y)cur.imuM=true;else delete cur.imuM}else if((k==="agVen"||k==="tasseV"||k==="tari")&&!e.target.value.trim())delete cur[k];else cur[k]=parse(e.target.value);
  if(k==="tasse")delete cur.tasseDa;
  if(k==="tasseV")delete cur.tasseVDa;
  if(k==="ristrutt")delete cur.lavoriDa;
 
  if(cur.esempio){delete cur.esempio;$("sample").textContent=""}
  cur.t=Date.now();renderRes();if(k!=="nome")renderProps();save(cur);});
-$("form").addEventListener("focusout",e=>{const k=e.target.dataset.k;if(k&&k!=="nome"&&k!=="asc"&&!TXT.has(k))e.target.value=(k==="agVen"||k==="tasseV")&&cur[k]===0?"0":numTxt(cur[k]);});
+$("form").addEventListener("change",e=>{if(e.target.id!=="f_possS")return;e.stopPropagation();if(e.target.checked)cur.possS=true;else delete cur.possS;changed()});
+$("form").addEventListener("focusout",e=>{const k=e.target.dataset.k;if(k&&k!=="nome"&&k!=="asc"&&!TXT.has(k))e.target.value=(k==="agVen"||k==="tasseV"||k==="tari"||k==="imu"&&cur.imuM)&&cur[k]===0?"0":numTxt(cur[k]);});
 $("add").onclick=()=>{const p=blank();p.stato=suInv()?"valutazione":"acquistato";list=list.filter(x=>!x.esempio);list.push(p);select(p);save(p);location.hash=via(p.id,"dati");setTimeout(()=>{$("f_nome").focus();$("f_nome").select()},60);};
 $("dup").onclick=()=>{const p={...cur,id:uid(),nome:cur.nome+" (copia)",t:Date.now(),creato:Date.now(),voci:(cur.voci||[]).map(v=>{const c={...v,id:uid(),rif:rifDi(v)};delete c.sid;delete c.gid;delete c.tot;delete c.ids;delete c.crit;return c})};for(const x of ["esempio","fusoDa","fusoIn","divisoIn","divisoDa","con","inc","scad","fatte","venduto","foto","chk","vers","av","ann","vis","offR","gua","prat","danni"])delete p[x];list.push(p);select(p);save(p);apri(p,"dati");};
 $("del").onclick=()=>{if(cur.fusoDa&&list.some(p=>p.fusoIn===cur.id)){unmerge(cur.id);return}
@@ -1315,6 +1316,38 @@ function openPiu(){const el=$("mPanel");el.classList.remove("hide");
   el.classList.add("hide");const inv=daValutare(ps[0]);select(ps[0]);location.hash=inv?"#investimenti":"#gestione";scrollTo(0,0);avvisa("Creati "+ps.length+" immobili, spese divise in base ai m².")};
  if(suInv())$("q_st").value="valutazione";$("q_ind").focus();el.scrollIntoView({block:"nearest"})}
 $("piu").onclick=openPiu;
+// ---------- IMU e TARI: stima automatica finché non scrivi un valore tuo. p.imu con p.imuM = scritto a mano (anche zero); p.tari scritto = a mano ----------
+// IMU Torino 2026, confermata per il 2027: 10,6 per mille (comune.torino.it/media/9138). TARI Torino 2026 senza TEFA 5% (comune.torino.it/media/12106); regolamento n. 371 (media/6245)
+const IMU_AL=10.6,TARI_TO={disp:[1.51843,121.98397],abit:[1.51843,152.47996],ricett:[3.83673,0],box:[.77141,0],tefa:1.05,sup:.8};
+const inTorino=p=>{const i=String(p.indirizzo||"").replace(/\b(corso|via|piazza|strada|largo|viale)\s+torino\b/i,"");return /torinese/i.test(i)?false:/\btorino\b/i.test(i)||!!p.zonaTo};
+// moltiplicatori di legge per categoria
+const imuMol=c=>!c||/^A(?!10)/.test(c)||/^C[267]$/.test(c)?160:/^(A10|D5)$/.test(c)?80:/^C1$/.test(c)?55:/^D/.test(c)?65:/^(B|C[345])/.test(c)?140:0;
+const catN=p=>String(p.categoria||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^([A-Z])0+(?=\d)/,"$1");
+function imuCalc(p){const r=parse(p.rendita||""),c=catN(p),m=imuMol(c);
+ if(p.chi==="prima"&&!["affitto","bb"].includes(dOf(p))&&!/^A[189]$/.test(c))return{x:0,t:"prima casa: non si paga, se ci abiti con la residenza"};
+ if(!(r>0))return{x:0,no:"manca la rendita catastale: scrivila in «Dati immobile»"};
+ if(!m)return{x:0,no:"per la categoria "+p.categoria+" chiedi al commercialista"};
+ if(!inTorino(p))return{x:0,no:"conosco solo l'aliquota di Torino: scrivi tu l'importo"};
+ const q=quotaP(p);return{x:Math.round(r*1.05*m*IMU_AL/1000*q),t:`rendita ${eur2(r)} × 1,05 × ${m} × 10,6 per mille${q<1?", per la vostra quota":""}`}}
+function tariCalc(p){const d=dOf(p),c=catN(p),mq=mqOf(p)*TARI_TO.sup,q=quotaP(p);
+ if(d==="affitto")return{x:0,t:"la paga l'inquilino, se l'affitto dura più di 6 mesi"};
+ if(n0(p.altreCost)&&!n0(p.tari))return{x:0,t:"non la aggiungo: può essere già nelle «Altre spese» che hai scritto. Se non c'è, scrivila qui"};
+ if(!mq)return{x:0,no:"mancano i metri quadri"};if(!inTorino(p))return{x:0,no:"conosco solo le tariffe di Torino: scrivi tu l'importo"};
+ const box=c==="C6";if(!box&&c&&!/^A(?!10)/.test(c))return{x:0,no:"per la categoria "+p.categoria+" chiedi al Comune"};
+ const k=box?"box":d==="bb"?soc(p)?"ricett":"abit":"disp",[a,b]=TARI_TO[k];
+ return{x:Math.round((a*mq+b)*TARI_TO.tefa*q),k,t:`tariffe di Torino 2026 sull'80% dei m²${k==="ricett"?", categoria affittacamere: per una casa vacanze chiedi conferma al Comune":box?"":", 2 persone"}${q<1?", per la vostra quota":""}`}}
+const imuMia=p=>!!(n0(p.imu)||p.imuM),tariMia=p=>!vuoto(p.tari);
+const imuE=p=>imuMia(p)?n0(p.imu):imuCalc(p).x,tariE=p=>tariMia(p)?n0(p.tari):tariCalc(p).x;
+// nei mesi prima della vendita: se nelle altre spese di possesso c'è già un importo, IMU e TARI sono lì dentro finché non dici il contrario
+const possDentro=p=>n0(p.poss)>0&&!p.possS,imuV=p=>possDentro(p)?0:imuE(p),tariV=p=>possDentro(p)?0:tariE(p);
+function imuUI(){const p=cur;if(!p||!$("imuO"))return;const I=imuCalc(p),T=tariCalc(p);
+ for(const[k,mia,c]of[["imu",imuMia(p),I],["tari",tariMia(p),T]]){const f=$("f_"+k);f.placeholder=c.no?"":numTxt(c.x)?numTxt(c.x)+" (stima)":"0 (stima)";if(mia&&!n0(p[k])&&document.activeElement!==f)f.value="0"}
+ const riga=(n,mia,v,c)=>`<li><b>${n}: ${!mia&&c.no?"da inserire":eur(v)+" all'anno"}</b>, ${mia?"scritta da te"+(c.no||Math.abs(v-c.x)<1?"":`; la mia stima è ${eur(c.x)}`):c.no?esc(c.no):"stima: "+esc(c.t)}.</li>`;
+ const L=riga("IMU",imuMia(p),imuE(p),I)+riga("TARI",tariMia(p),tariE(p),T);
+ $("imuO").innerHTML=`<ul class="note">${L}</ul>`;
+ const s=(imuE(p)+tariE(p))/12,d=possDentro(p);
+ $("imuV").innerHTML=`<ul class="note">${L}</ul>`+(s?`<p class="note">${d?`Nel conto della vendita valgono i ${eur(n0(p.poss))} al mese che hai scritto: considero IMU e TARI già comprese.${s>n0(p.poss)?` <b>Attenzione: da sole fanno circa ${eur(s)} al mese.</b>`:""}`:`Nel conto della vendita pesano circa ${eur(s)} al mese, per ${n0(p.mesi)||0} mesi.${soc(p)?" L'IMU non riduce le tasse sull'utile della società.":""}`}</p>${n0(p.poss)?`<label class="chk"><input type="checkbox" id="f_possS"${p.possS?" checked":""}> Conta IMU e TARI in più, oltre ai ${eur(n0(p.poss))} al mese</label>`:""}`:"")
+  +(dOf(p)==="vendita"?`<p class="note">La TARI non è dovuta finché la casa è vuota, senza mobili e senza utenze allacciate, oppure durante i lavori se nessuno la usa: va dichiarato al Comune. In quel caso scrivi 0. Per una casa inagibile l'IMU può scendere della metà: chiedi al commercialista.</p>`:"")}
 // ---------- pratiche edilizie e catastali: p.prat=[{id,tipo,stato,dep,prot,fine,scad,scadT,scadF,chi,nota}]; la stessa pratica (stesso id) può valere per più unità ----------
 const PRT={cila:"CILA",scia:"SCIA",pdc:"Permesso di costruire",sanatoria:"Sanatoria",catasto:"Variazione catastale (DOCFA)",agib:"Agibilità",ape:"Certificato energetico (APE)",altro:"Altra pratica"},PRS={fare:"Da fare",prep:"In preparazione",pres:"Presentata",integ:"Chieste integrazioni",ok:"Conclusa"};
 const praCon=id=>visibili().filter(p=>(p.prat||[]).some(x=>x.id===id)),praAperte=p=>(p.prat||[]).filter(x=>x.stato!=="ok");
@@ -1484,7 +1517,7 @@ function veloce(){const e=$("voO");if(!e||$("vVol").hidden)return;const p=vo.mq?
  e.innerHTML=`<div class="ckS ${!c?"nd":vo.prezzo<=mn?"ok":vo.prezzo<=mx?"mid":"no"}"><b>${mx?`Offri al massimo ${eur(mx)}`:"A questi costi non conviene a nessun prezzo"}</b><span>Per guadagnare almeno il ${SET.sogliaV.toLocaleString("it-IT")}% sui costi. Con una vendita prudente: ${mn?eur(mn):"a nessun prezzo"}.</span></div>
  ${c?`<p>A ${eur(vo.prezzo)} l'utile previsto è <b>${c.netto<0?"−"+eur(-c.netto):eur(c.netto)}</b>, cioè il ${pct(u)} dei costi${vo.prezzo>mx?`: chiedono <b>${eur(vo.prezzo-mx)} di troppo</b>`:""}.</p>`:""}
  <table class="fatti"><tbody><tr><td>Rivendita prevista<small>${esc(p.zonaTo)}, da ${eur(z[0])} a ${eur(z[1])}</small></td><td>${eur(p.vendita)}</td></tr><tr><td>Lavori${lav?`<small>${esc(p.prev[0].note)}, IVA compresa</small>`:""}</td><td>${lav?eur(lav):"nessuno"}</td></tr></tbody></table>
- <p class="note">Ipotesi: compra la società da un privato, notaio ${eur(VO.notaio)}, vendita in ${VO.mesi} mesi, ${eur(VO.poss)} al mese di spese, agenzia di vendita ${VO.agVen}% più IVA, tasse ${numTxt(VO.tasseV)}% (IRES e IRAP, da confermare con il commercialista). Piano medio con ascensore. È una stima veloce, non una perizia.${vo.ag?"":" Manca la provvigione dell'agenzia: se c'è, l'offerta massima scende."}</p>`}
+ <p class="note">Ipotesi: compra la società da un privato, notaio ${eur(VO.notaio)}, vendita in ${VO.mesi} mesi, ${eur(VO.poss)} al mese per IMU, TARI, condominio e utenze, agenzia di vendita ${VO.agVen}% più IVA, tasse ${numTxt(VO.tasseV)}% (IRES e IRAP, da confermare con il commercialista). Piano medio con ascensore. È una stima veloce, non una perizia.${vo.ag?"":" Manca la provvigione dell'agenzia: se c'è, l'offerta massima scende."}</p>`}
 for(const k of ["ind","mq","prezzo","liv","ag","zona","pm"])$("vo_"+k).addEventListener(k==="liv"||k==="zona"?"change":"input",e=>{vo[k]=["mq","prezzo","ag","pm"].includes(k)?parse(e.target.value):e.target.value;if(k==="ind")vo.zona="";if(k==="liv"){vo.pm=0;$("vo_pm").value=vo.liv===""?"":numTxt(voM(vo.liv))}veloce()});
 $("vo_liv").innerHTML='<option value="">Nessun lavoro</option>'+LIVELLI.map((l,i)=>`<option value="${i}"${i==1?" selected":""}>${esc(l[0])}: ${esc(l[3])}</option>`).join("");$("vo_zona").innerHTML='<option value="">Scegli la zona…</option>'+Z.map(z=>`<option>${esc(z[0])}</option>`).join("");
 $("vo_pm").value=numTxt(voM(1));
@@ -1524,15 +1557,15 @@ setTimeout(()=>{if(cur)cantiere()},3000);
 const soc=p=>p.chi==="societa"||!p.chi&&/s\.?\s?r\.?\s?l/i.test(p.acquirente||""),REG=[["patrimonio","Tenuto per l'affitto"],["merce","In vendita, affittato intanto"],["strumentale","Casa vacanze gestita dalla società"]];
 function quotaGen(p){const T=n0(SET.gen)+n0(SET.comp);if(!T)return{gen:0,comp:0,n:0};const L=[p,...list.filter(q=>q.id!==p.id&&!q.fusoIn&&!(q.divisoIn&&q.divisoIn.length)&&statoDi(q)==="acquistato"&&["affitto","bb"].includes(dOf(q))&&soc(q)&&rende(q))],w=q=>SET.genC==="uguale"?1:SET.genC==="mq"?mqOf(q):dOf(q)==="bb"?n0(q.bbNotte)*3.65*n0(q.bbOcc):n0(q.affitto)*12,S=L.reduce((a,q)=>a+w(q),0),f=S?w(p)/S:1/L.length;return{gen:n0(SET.gen)*f,comp:n0(SET.comp)*f,n:L.length}}
 function calcSrl(p){const inv=CATK.reduce((a,k)=>a+n0(p[k]),0),pieno=n0(p.affitto)*12,inc=n0(p.affitto)*(12-Math.min(12,Math.max(0,n0(p.sfitto)))),g=quotaGen(p),int=intAnno(p),st=n0(p.manutS),
- x=affittoSrl({canone:inc,rendita:parse(p.rendita||""),condominio:p.condominio,imu:p.imu,manutenzioneOrdinaria:p.manut,assicurazione:p.assic,altre:p.altreCost,interessi:int,speseGenerali:g.gen,compensoAmministratore:g.comp,costoImmobile:inv},p.regS||"patrimonio"),imp=pieno?x.imposte:0,ante=r2(x.utileAnte-st),utile=r2(ante-imp),gen=g.gen+g.comp;
+ x=affittoSrl({canone:inc,rendita:parse(p.rendita||""),condominio:p.condominio,imu:imuE(p),manutenzioneOrdinaria:p.manut,assicurazione:p.assic,altre:n0(p.altreCost)+tariE(p),interessi:int,speseGenerali:g.gen,compensoAmministratore:g.comp,costoImmobile:inv},p.regS||"patrimonio"),imp=pieno?x.imposte:0,ante=r2(x.utileAnte-st),utile=r2(ante-imp),gen=g.gen+g.comp;
  return{inv,pieno,incasso:inc,tasse:imp,costi:inc-utile,utile,lordo:p.prezzo?pieno/inv*100:NaN,netto:p.prezzo?utile/inv*100:NaN,anni:utile>0&&p.prezzo?inv/utile:Infinity,srl:{...x,ante,st,g},
-  parti:{sfitto:pieno-inc,tasse:imp,condominio:n0(p.condominio),imu:n0(p.imu),assic:n0(p.assic),manut:n0(p.manut)+st,altreCost:n0(p.altreCost),gen,interessi:int,utile}}}
+  parti:{sfitto:pieno-inc,tasse:imp,condominio:n0(p.condominio),imu:imuE(p),tari:tariE(p),assic:n0(p.assic),manut:n0(p.manut)+st,altreCost:n0(p.altreCost),gen,interessi:int,utile}}}
 let srK="";
-function srl(){const p=cur,on=soc(p);$("f_tasse").closest("label").hidden=on;$("f_bbTasse").closest("label").hidden=on;const e=$("boxSrl");e.hidden=!on||dOf(p)!=="affitto";if(e.hidden)return;
+function srl(){imuUI();const p=cur,on=soc(p);$("f_tasse").closest("label").hidden=on;$("f_bbTasse").closest("label").hidden=on;const e=$("boxSrl");e.hidden=!on||dOf(p)!=="affitto";if(e.hidden)return;
  if(srK!==p.id){srK=p.id;$("srR").innerHTML=REG.map(([k,l])=>`<option value="${k}"${(p.regS||"patrimonio")===k?" selected":""}>${l}</option>`).join("")}
  if(!n0(p.affitto)){$("srO").innerHTML='<p class="note">Scrivi l\'affitto al mese e ti calcolo utile e imposte.</p>';return}
  const r=calcSrl(p),x=r.srl,i=1+REG.findIndex(a=>a[0]===(p.regS||"patrimonio")),N=v=>v<0?"−"+eur(-v):eur(v),
-  A={"Manutenzione ordinaria":n0(p.manut),"IMU":n0(p.imu),"Condominio a carico del proprietario":n0(p.condominio),"Assicurazione della casa":n0(p.assic),"Interessi del mutuo per l'acquisto":intAnno(p),"Ristrutturazione e manutenzione straordinaria":x.st,"Compenso amministratore":x.g.comp,"Commercialista, banca e altre spese generali":x.g.gen},C=s=>s==="sì"||s==="si recupera"?"ok":s==="no"||s==="costo"?"no":s==="da chiarire"?"nd":"mid";
+  A={"Manutenzione ordinaria":n0(p.manut),"IMU":imuE(p),"Condominio a carico del proprietario":n0(p.condominio),"Assicurazione della casa":n0(p.assic),"Interessi del mutuo per l'acquisto":intAnno(p),"Ristrutturazione e manutenzione straordinaria":x.st,"Compenso amministratore":x.g.comp,"Commercialista, banca e altre spese generali":x.g.gen},C=s=>s==="sì"||s==="si recupera"?"ok":s==="no"||s==="costo"?"no":s==="da chiarire"?"nd":"mid";
  $("srO").innerHTML=`<table class="fatti"><tbody><tr><td>Affitto incassato in un anno</td><td>${eur(r.incasso)}</td></tr><tr><td>Spese dell'anno</td><td>− ${eur(r.incasso-x.ante)}</td></tr><tr class="t"><td>Utile prima delle imposte</td><td>${N(x.ante)}</td></tr><tr><td>IRES 24%<small>su un reddito di ${eur(Math.max(0,x.redditoFiscale))}</small></td><td>− ${eur(x.ires)}</td></tr><tr><td>IRAP 3,9%</td><td>− ${eur(x.irap)}</td></tr><tr class="t"><td>Utile netto</td><td>${N(r.utile)}</td></tr></tbody></table>
  <p class="note">Stima, da confermare con il commercialista.${x.redditoFiscale>x.ante?" Le imposte si calcolano su un reddito più alto dell'utile, perché alcune spese non si scaricano.":""}${!parse(p.rendita||"")?" Manca la rendita catastale: se è più alta dell'affitto, le imposte crescono.":""}${!x.g.n?' Spese generali e compenso amministratore non sono contati: scrivili in <a href="#impostazioni">Impostazioni</a>.':` Contata la sua parte delle spese generali della società: ${eur(x.g.gen+x.g.comp)}.`}</p>
  <details class="srD"${$("srO").querySelector("details")?.open?" open":""}><summary>Quali spese si scaricano</summary><table class="fatti"><tbody>${SRL_SP.map(s=>`<tr><td>${esc(s[0])}<small>${esc(s[4])} <a href="${esc(s[6])}" target="_blank" rel="noopener">${esc(s[5])}</a>${s[7]==="ufficiale"?"":" (fonte non ufficiale)"}</small></td><td>${A[s[0]]?eur(A[s[0]])+"<br>":""}<i class="gz ${C(s[i])}">${esc(s[i])}</i></td></tr>`).join("")}</tbody></table><p class="note">Fonti lette nei riepiloghi della ricerca web il 24/12/2026, non per intero.</p></details>`}
@@ -1636,7 +1669,7 @@ function flusso(){const o=oggiI().slice(0,7),M=Array.from({length:12},(_,i)=>piu
   else if(p.lavoriDa)senza.push({p,k:"costo",t:"Costo dei lavori da inserire",x:0});
   const da=acq?rog?piuM(rog+"-01",1).slice(0,7):"9999":o,ven=p.venI&&dOf(p)==="vendita"?p.venI:"9999";
   for(const m of M){if(m<da||m>ven)continue;const c=p.con;if(dOf(p)==="affitto"&&n0(p.affitto)&&(c?.inizio||p.attivo)&&(!c?.inizio||c.inizio.slice(0,7)<=m)&&(!c?.fine||m<=c.fine.slice(0,7))){const gia=m===o?n0(p.inc?.[m]?.imp):0;add(m,"Affitto"+(c?.inq?", "+c.inq:""),Math.max(0,canoneDi(p,m)-gia)*k,p)}
-   add(m,"Condominio",-n0(p.condominio)/12*k,p);{const i=M.indexOf(m),da0=rog?Math.max(0,(+m.slice(0,4)-+rog.slice(0,4))*12+ +m.slice(5)-+rog.slice(5)):i;if(!n0(p.mutA)||da0<=n0(p.mutA)*12)add(m,n0(p.mutA)?"Rata del mutuo":"Interessi della banca",-(n0(p.mutA)?rataM(p):intAnno(p)/12)*k,p)};const mm=m.slice(5);if(mm==="06"||mm==="12"&&(m!==o||oggiI().slice(8)<="16"))add(m,"IMU",-n0(p.imu)/2*k,p)}
+   add(m,"Condominio",-n0(p.condominio)/12*k,p);{const i=M.indexOf(m),da0=rog?Math.max(0,(+m.slice(0,4)-+rog.slice(0,4))*12+ +m.slice(5)-+rog.slice(5)):i;if(!n0(p.mutA)||da0<=n0(p.mutA)*12)add(m,n0(p.mutA)?"Rata del mutuo":"Interessi della banca",-(n0(p.mutA)?rataM(p):intAnno(p)/12)*k,p)};const mm=m.slice(5);if(mm==="06"||mm==="12"&&(m!==o||oggiI().slice(8)<="16"))add(m,"IMU",-imuE(p)/2*k,p);if(dOf(p)!=="affitto"||tariMia(p))add(m,"TARI",-tariE(p)/12*k,p)}
   if(dOf(p)==="vendita"&&!daValutare(p)){const st=stima(p),V=n0(p.vendita)||(st.rist[0]+st.rist[1])/2;if(p.venI&&V){const r=calcV({...p,vendita:V});add(p.venI,"Vendita, tolti agenzia, tasse e mutuo",(V-r.cv-r.tasse-residuo(p,rog?(+p.venI.slice(0,4)-+rog.slice(0,4))*12+ +p.venI.slice(5)-+rog.slice(5):0))*k,p)}else senza.push({p,k:"ven",t:"Quando pensi di venderlo?",x:0})}}
  for(const s of scadTutte())if(s.mia&&n0(s.mia.imp)){let d=s.d;const q=s.p?nostraDi(s.p):1;if(!(q>0)||s.p&&daValutare(s.p)&&!FC.off)continue;for(let i=0;i<13;i++){add(d.slice(0,7),s.t,(s.mia.in?1:-1)*n0(s.mia.imp)*q,s.p);if(!s.rip)break;d=piuM(s.d,(i+1)*s.rip)}}
  return{M,mv,senza,noQ}}
@@ -1671,7 +1704,7 @@ function scadDi(p){const o=[],n=p.nome||"Senza nome",f=p.fatte||{},add=(k,d,t,x=
  return o}
 // IMU: una riga sola per tutti gli immobili acquistati
 function scadTutte(){const l=visibili().filter(p=>!p.esempio&&p.asse!=="altri"&&!chiusa(p)),o=l.flatMap(scadDi).filter((s,i,T)=>!s.pra||T.findIndex(y=>y.pra===s.pra)===i),A=l.filter(p=>statoDi(p)==="acquistato"),f=SET.fatte||{};
- if(A.length){const y=new Date().getFullYear();let n=0;for(const[a,m,t]of [[y,"06-16","acconto"],[y,"12-16","saldo"],[y+1,"06-16","acconto"],[y+1,"12-16","saldo"]]){let d=`${a}-${m}`;const g=dI(d).getDay();d=piuG(d,g===6?2:g===0?1:0);const k="imu:"+a+t;if(d>=piuG(oggiI(),-7)&&!f[k]&&n++<2)o.push({k,d,t:`IMU ${a}, ${t}`,p:null,dove:A.length===1?A[0].nome:A.length+" immobili acquistati",vai:"#gestione",nota:"chiedi al commercialista l'importo e le esenzioni",rip:0})}}
+ if(A.length){const y=new Date().getFullYear();let n=0;for(const[a,m,t]of [[y,"06-16","acconto"],[y,"12-16","saldo"],[y+1,"06-16","acconto"],[y+1,"12-16","saldo"]]){let d=`${a}-${m}`;const g=dI(d).getDay();d=piuG(d,g===6?2:g===0?1:0);const k="imu:"+a+t;if(d>=piuG(oggiI(),-7)&&!f[k]&&n++<2)o.push({k,d,t:`IMU ${a}, ${t}`,p:null,dove:A.length===1?A[0].nome:A.length+" immobili acquistati",vai:"#gestione",nota:(x=>x?`circa ${eur(x)} se li possiedi da inizio anno: fatti confermare l'importo dal commercialista`:"chiedi al commercialista l'importo e le esenzioni")(A.reduce((s,p)=>s+(nostraDi(p)>0?imuE(p)/2*nostraDi(p):0),0)),rip:0})}}
  for(const s of SET.scad||[]){const d=s.rip?primaDopo(s.d,+s.rip,s.fat):s.fat?"":s.d;if(d)o.push({k:s.id,d,t:s.t,p:null,dove:"Generale",vai:"",mia:s,rip:+s.rip||0,nota:""})}
  return o.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 function salvaSET(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}if(db&&uidUser)db.doc("data/users/"+uidUser+"/lists/impostazioni/generali").set({...SET}).catch(()=>avvisa("Non salvato online: riprova."))}
@@ -1827,14 +1860,14 @@ const IPO={bbComm:15.5,bbGest:0,bbPul:50,bbSogg:3,bbUt:150,sfitto:1};
 function confr(p){const zi=Z.findIndex(z=>z[0]===p.zonaTo),mq=mqOf(p)*quotaP(p),s=BRV[brS],iz=zi>=0?IDZ[zi]:null,ix=iz?iz[0]:1,h={};
  const g=(k,d)=>{const v=p[k];if(v!==undefined&&v!==""&&(n0(v)||(["bbGest","bbPul","bbComm","bbUt"].includes(k))))return n0(v);h[k]=d;return d};
  const affitto=g("affitto",zi>=0&&mq?Math.round(CANZ[zi]*.85*mq/10)*10:0),sf=g("sfitto",IPO.sfitto),notte=g("bbNotte",Math.round(s[1]*ix)),occ=g("bbOcc",s[2]),comm=g("bbComm",IPO.bbComm),gest=g("bbGest",IPO.bbGest),pul=g("bbPul",IPO.bbPul),sogg=g("bbSogg",IPO.bbSogg)||1,ut=g("bbUt",IPO.bbUt);
- const com=n0(p.condominio)+n0(p.imu)+n0(p.assic)+n0(p.manut)+n0(p.manutS)+n0(p.altreCost)+intAnno(p),notti=365*Math.min(100,occ)/100,inc=notti*notte,netN=notte*(1-(comm+gest)/100)-pul/sogg;
- const lungo=affitto*Math.max(0,12-sf)-com,breve=notti*netN-ut*12-com,par=netN>0?(lungo+com+ut*12)/netN:Infinity;
- return{h,mq,zi,iz,s,affitto,sf,notte,occ,comm,gest,pul,sogg,ut,com,notti,inc,lungo,breve,par,arr:n0(p.bbArr),diff:breve-lungo}}
+ const tB=tariMia(p)?n0(p.tari):tariCalc({...p,dest:"bb"}).x,tL=tariMia(p)&&dOf(p)==="affitto"?n0(p.tari):0,com=n0(p.condominio)+imuE(p)+n0(p.assic)+n0(p.manut)+n0(p.manutS)+n0(p.altreCost)+intAnno(p),notti=365*Math.min(100,occ)/100,inc=notti*notte,netN=notte*(1-(comm+gest)/100)-pul/sogg;
+ const lungo=affitto*Math.max(0,12-sf)-com-tL,breve=notti*netN-ut*12-com-tB,par=netN>0?(lungo+com+tB+ut*12)/netN:Infinity;
+ return{h,mq,zi,iz,s,affitto,sf,notte,occ,comm,gest,pul,sogg,ut,com,notti,inc,lungo,breve,par,tB,arr:n0(p.bbArr),diff:breve-lungo}}
 function confronto(){const p=cur,e=$("cfOut"),c=confr(p);if(!c.affitto){e.innerHTML=`<p class="note" style="margin:0">Mi servono i metri quadri e la zona, oppure l'affitto al mese. <button type="button" class="btn" data-va="${mqOf(p)?"conti":"dati"}">${mqOf(p)?"Scegli la zona":"Scrivi i m²"}</button></p>`;return}
  const v=valoreOggi(p),tol=Math.max(300,Math.abs(c.lungo)*.1),q=c.diff>tol?["Meglio l'affitto breve","ok"]:c.diff<-tol?["Meglio l'affitto lungo","ok"]:["Rendono quasi uguale: meglio il lungo, dà meno lavoro","mid"];
  const best=Math.max(c.lungo,c.breve),daR=!p.comeE&&!p.attivo,re=!v.no&&v.cassa>0&&!daR?best/v.cassa*100:NaN,n=x=>Math.round(x).toLocaleString("it-IT"),ip=Object.keys(c.h).length;
  const I=(k,l,u,val)=>`<label>${l}${k in c.h?' <i class="ip">ipotesi</i>':""}<span class="in"><input data-cf="${k}" inputmode="decimal" value="${val===0?"0":numTxt(val)}"${k in c.h?' class="ipV"':""}><span>${u}</span></span></label>`;
- e.innerHTML=`<p class="vMax"><b>${q[0]}</b></p><div class="opK cfK"><div${c.diff<=tol?' class="su"':""}><span>Affitto lungo</span><b>${eur(c.lungo)}</b><small>all'anno, a ${eur(c.affitto)} al mese</small></div><div${c.diff>tol?' class="su"':""}><span>Affitto breve</span><b>${eur(c.breve)}</b><small>all'anno, ${n(c.notti)} notti a ${eur(c.notte)}</small></div><div><span>Vendere oggi</span><b>${v.no?"–":eur(v.cassa)}</b><small>${v.no?"manca la zona o la superficie":"una volta sola, in cassa"}</small></div></div>
+ e.innerHTML=`<p class="vMax"><b>${q[0]}</b></p><div class="opK cfK"><div${c.diff<=tol?' class="su"':""}><span>Affitto lungo</span><b>${eur(c.lungo)}</b><small>all'anno, a ${eur(c.affitto)} al mese</small></div><div${c.diff>tol?' class="su"':""}><span>Affitto breve</span><b>${eur(c.breve)}</b><small>all'anno, ${n(c.notti)} notti a ${eur(c.notte)}${c.tB?`, tolta la TARI di ${eur(c.tB)}`:""}</small></div><div><span>Vendere oggi</span><b>${v.no?"–":eur(v.cassa)}</b><small>${v.no?"manca la zona o la superficie":"una volta sola, in cassa"}</small></div></div>
  <p style="margin:12px 0 0">${c.par>365?"Con queste ipotesi l'affitto breve non raggiunge mai quello lungo, nemmeno pieno tutto l'anno.":`L'affitto breve conviene da <b>${Math.ceil(c.par)} notti</b> occupate all'anno: ne ho contate ${n(c.notti)}.`}${isFinite(re)?` Tenendolo, l'affitto migliore rende il <b>${pct(re)}</b> all'anno di quello che incasseresti vendendo${re<SET.sogliaA?`, sotto la tua soglia del ${SET.sogliaA.toLocaleString("it-IT")}%: vendere è da valutare`:`, sopra la tua soglia del ${SET.sogliaA.toLocaleString("it-IT")}%`}.`:""}${c.arr&&c.diff>0?` L'arredo da ${eur(c.arr)} si ripaga in ${(c.arr/c.diff).toLocaleString("it-IT",{maximumFractionDigits:1})} anni.`:""}</p>
  <p class="note">${daR?"Gli affitti valgono a casa pronta: i lavori non sono contati. La vendita invece è com'è adesso. ":""}Prima delle tasse${c.com?`, tolte le spese fisse di ${eur(c.com)} l'anno`:"; IMU, condominio e altre spese fisse non sono ancora scritte"}.${ip?` ${ip} ${ip===1?"valore è un'ipotesi":"valori sono ipotesi"}: cambiali qui sotto.`:""}${c.arr?"":" L'arredo per l'affitto breve non è contato."}</p>
  <details id="cfD"${brAp?" open":""}><summary>Cambia i numeri</summary>
@@ -2120,7 +2153,7 @@ const SOTTO={boxImp:p=>[STATI[statoDi(p)],usoTxt(p),titDi(p)?.nome||p.acquirente
  boxVal:p=>{const v=valoreOggi(p);return v.no?v.no==="mq"?"mancano i m²":"manca la zona":eur(Math.round(v.a/1e3)*1e3)+" – "+eur(Math.round(v.b/1e3)*1e3)},boxCf:()=>$("cfOut").querySelector("h4,h3,b,.vMax")?.textContent||"",costi:p=>eur(calc(p).inv)+(inAcq(p)&&totPag(p)?`, pagati ${eur(totPag(p))}`:""),
  boxSc:p=>{const s=scadDi(p).sort((a,b)=>a.d<b.d?-1:1);return s.length?`${itD(s[0].d)}: ${s[0].t}`:"nessuna"},boxCs:()=>"",boxSrl:p=>{const m=$("srO").textContent.match(/Utile netto\s*([−-]?\s?[\d.]+\s*€)/);return m?"utile netto "+m[1]:""},boxPr:p=>{const n=(p.prat||[]).filter(x=>x.stato!=="ok").length;return n?n===1?"1 aperta":n+" aperte":(p.prat||[]).length?"tutte chiuse":"nessuna"},
  boxGu:p=>{const n=guAp(p).length;return n?n===1?"1 da risolvere":n+" da risolvere":"nessun guasto aperto"},"Danni e rimborsi":p=>(p.danni||[]).length?String(p.danni.length):"nessuno","Condominio e interessi della banca":p=>[n0(p.condominio)?`condominio ${eur(n0(p.condominio)/12)} al mese`:"",intAnno(p)?`interessi ${eur(intAnno(p)/12)} al mese`:""].filter(Boolean).join(" · ")||"non inseriti",
- "Contratto d'affitto":p=>[p.con?.inq,n0(p.affitto)?eur(p.affitto)+" al mese":"",p.con?.fine?"fino al "+itD(p.con.fine):""].filter(Boolean).join(" · "),Vendita:p=>n0(p.vendita)?eur(p.vendita):"prezzo da inserire","Valore di rivendita stimato":p=>{const s=stima(p);return s.rist[0]?"ristrutturato "+eur(s.rist[0])+" – "+eur(s.rist[1]):""},"Costi di gestione all'anno":p=>{const t=n0(p.imu)+n0(p.assic)+n0(p.manut)+n0(p.altreCost);return t?eur(t):"non inseriti"},Locazione:p=>n0(p.affitto)?eur(p.affitto)+" al mese":""};
+ "Contratto d'affitto":p=>[p.con?.inq,n0(p.affitto)?eur(p.affitto)+" al mese":"",p.con?.fine?"fino al "+itD(p.con.fine):""].filter(Boolean).join(" · "),Vendita:p=>n0(p.vendita)?eur(p.vendita):"prezzo da inserire","Valore di rivendita stimato":p=>{const s=stima(p);return s.rist[0]?"ristrutturato "+eur(s.rist[0])+" – "+eur(s.rist[1]):""},"Costi di gestione all'anno":p=>{const t=imuE(p)+tariE(p)+n0(p.assic)+n0(p.manut)+n0(p.altreCost);return t?eur(t):"non inseriti"},Locazione:p=>n0(p.affitto)?eur(p.affitto)+" al mese":""};
 function apertoDi(k,f,p,z){if(TUTTO)return true;if((p.id+k)in RA)return RA[p.id+k];
  if(k==="boxImp")return z==="dati"||!dOf(p)||!statoDi(p);if(["boxMax","boxMa","boxVal","boxCf","costi","boxSc","boxCs"].includes(k))return APERTI[f].includes(k);
  if(k==="boxPr")return (p.prat||[]).some(x=>x.stato!=="ok")||f==="compromesso";if(k==="boxGu")return guAp(p).length>0;if(k==="boxSrl")return z==="conti";if(k==="Danni e rimborsi")return (p.danni||[]).length>0;if(k==="Condominio e interessi della banca")return false;
