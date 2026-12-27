@@ -74,7 +74,7 @@ document.getElementById("vOcc").innerHTML=`<style>
   <b>Rivenderlo com'è</b> = prezzo più basso di una casa da ristrutturare nella zona, tolti i difetti scritti nella scheda (cattivo stato 15%, senza ascensore 8 o 15%, piano basso 10%, infiltrazioni 5%), 900 € di documenti e 180 € al mese. Sono riduzioni scelte da noi.<br>
   <b>Lavori per affittare</b> = 150 € al m² se la fonte dice che è in buono stato, l'ipotesi «stato discreto» se dice discreto, altrimenti tutto da rifare.<br>
   <b>Quanto è affidabile</b>: a Torino servono in media 103 giorni per vendere (Tecnocasa, gennaio 2026); in Italia si chiude all'8% in meno del prezzo richiesto e in circa 5 mesi (Banca d'Italia, terzo trimestre 2026). I prezzi di Torino sono saliti dell'8,5% in un anno (secondo trimestre 2026): qui non conto altri aumenti.<br>
-  <b>Affitto stimato</b> = canone medio richiesto nella zona (per Torino: Immobiliare.it, novembre 2026) × metri quadri, tolto lo sconto. Altre fonti danno canoni molto più bassi: verifica sempre con annunci simili.<br>
+  <b>Affitto stimato</b> = canone medio richiesto nella zona (per Torino: Immobiliare.it, novembre 2026, e 1.600 annunci di caasa.it, 27/12/2026) × metri quadri, corretto per la grandezza della casa, tolto lo sconto. Altre fonti danno canoni molto più bassi: verifica sempre con annunci simili.<br>
   <b>Resa dell'affitto</b> = (affitto incassato − tasse − costi annui a tuo carico) ÷ investimento (prezzo, registro, spese fisse, arretrati, lavori per affittare).<br>
   <b>Compralo solo sotto</b> = il prezzo più alto che ti lascia il guadagno o la resa che vuoi, con la strada migliore delle tre.<br>
   Nelle aste il prezzo mostrato è l'<b>offerta minima</b>: quasi sempre si aggiudica a di più, quindi guarda il prezzo massimo. I prezzi di zona sono gli stessi delle altre sezioni dell'app. Prima di comprare servono sopralluogo e lettura della perizia.</p>
@@ -87,11 +87,11 @@ const eur=n=>Math.round(n).toLocaleString("it-IT",{useGrouping:"always"})+" €"
 const oggi=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const giorno=s=>/^\d{4}-\d\d-\d\d/.test(s||"")?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"";
 // stessi prezzi di zona delle altre sezioni: nome, ristrutturato min-max, da ristrutturare min-max (€/m²)
-const Z=[["Centro storico (Quadrilatero, via Roma, piazza Castello)",3800,4600,2800,3300],["Cittadella e Centro ovest",3600,4300,3100,3400],["Crocetta",3200,3800,2500,2800],["Cit Turin",3100,3900,2400,2800],["Borgo Po, Gran Madre, Crimea, Cavoretto",3200,4200,2500,3000],["Precollina, Madonna del Pilone, Sassi",2600,3300,2000,2400],["San Salvario",2350,3500,2000,2200],["Vanchiglia, Vanchiglietta",2500,3200,1800,2200],["San Donato",2200,2500,1500,1800],["Campidoglio",2100,3100,1500,2200],["Borgo San Paolo, Cenisia",2000,2600,1500,1800],["Pozzo Strada, Parella",2000,2400,1600,1850],["Santa Rita, Mirafiori Nord",2000,2500,1500,1800],["Lingotto, Nizza Millefonti",2100,2700,1500,1900],["Mirafiori Sud",1500,1900,1100,1400],["Aurora",1700,2200,1100,1500],["Barriera di Milano, Regio Parco, Rebaudengo",1400,1800,900,1200],["Borgo Vittoria, Madonna di Campagna, Lucento, Vallette",1400,1800,1000,1300],["Falchera, Barca, Bertolla",1200,1500,800,1100]];
+const Z=[["Centro storico (Quadrilatero, via Roma, piazza Castello)",3800,4420,2800,3300],["Cittadella e Centro ovest",3600,4300,3100,3400],["Crocetta",3120,3770,2500,2800],["Cit Turin",3060,3350,2400,2800],["Borgo Po, Gran Madre, Crimea, Cavoretto",3200,4200,2500,3000],["Precollina, Madonna del Pilone, Sassi",2600,3050,2000,2400],["San Salvario",2350,3200,2000,2200],["Vanchiglia, Vanchiglietta",2500,3120,1800,2200],["San Donato",2200,2500,1500,1800],["Campidoglio",2100,3100,1500,2200],["Borgo San Paolo, Cenisia",2000,2600,1500,1800],["Pozzo Strada, Parella",2000,2400,1600,1850],["Santa Rita, Mirafiori Nord",2000,2460,1500,1800],["Lingotto, Nizza Millefonti",2070,2270,1500,1900],["Mirafiori Sud",1500,1810,1100,1400],["Aurora",1700,2200,1100,1500],["Barriera di Milano, Regio Parco, Rebaudengo",1400,1730,900,1200],["Borgo Vittoria, Madonna di Campagna, Lucento, Vallette",1400,1800,1000,1300],["Falchera, Barca, Bertolla",1200,1500,800,1100]];
 // valori degli altri comuni, letti da occasioni_stato/ultima.comuni: {nome:{ris:[min,max],dar:[min,max],can,fonte,data}}
 const COM={},nc=x=>String(x||"Torino").trim().toLowerCase(),valC=n=>{const k=Object.keys(COM).find(k=>nc(k)===nc(n)),v=k&&COM[k];return v&&[v.ris?.[0],v.ris?.[1],v.dar?.[0],v.dar?.[1],v.can].every(x=>typeof x==="number"&&x>0)&&v.fonte&&v.data?v:null};
-// canoni richiesti medi, €/m² al mese, Immobiliare.it, novembre 2026, nello stesso ordine di Z
-const CAN=[16.91,16.91,13.71,12.45,13.6,11.98,14.35,12.92,12.45,12.45,11.97,10.65,10.5,11.02,10.03,11.39,11.39,9.91,8.89];
+// canoni richiesti, €/m² al mese: il più basso fra Immobiliare.it (nov. 2026) e la metà degli annunci di caasa.it (27/12/2026), nello stesso ordine di Z
+const CAN=[16.7,16.91,13.71,12.45,13.6,11.98,14.35,12.5,12.45,12.2,11.97,10.5,10.5,11.02,10.03,11.39,10.4,9.5,8.89];
 // soglie comuni a tutta l'app, dalla sezione Impostazioni
 const SO={sogliaA:5,sogliaV:20},leggiSO=v=>{for(const k in SO)if(typeof v?.[k]==="number")SO[k]=v[k]};
 const soLocali=()=>{try{leggiSO(JSON.parse(localStorage.getItem("immobili-impostazioni-v1")||"null"))}catch(e){}};soLocali();
@@ -141,10 +141,10 @@ function passa(o){if(!crit.comuni.some(c=>nc(c)===nc(o.comune)))return false;con
 $("ocCrit").addEventListener("submit",e=>e.preventDefault());
 $("ocCrit").addEventListener("input",e=>{const k=e.target.dataset.c;if(!k)return;const el=e.target;crit[k]=el.type==="checkbox"?el.checked:["budget","mqMin","mqMax"].includes(k)?num(el.value):el.value;salvaCrit()});
 $("cr_zone").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const n=Z[b.dataset.z][0],i=crit.zone.indexOf(n);if(i<0)crit.zone=[...crit.zone,n];else crit.zone=crit.zone.filter(x=>x!==n);mostraCrit();salvaCrit()};
-function conti(o){const z=zonaDi(o),mq=o.mq||mqMio[o.id];if(!(mq>0)||!z||!(o.prezzo>0))return null;
+function conti(o){const fMq=m=>m<40?1.2:m<50?1.09:m<65?1.04:m<80?.95:m<100?.92:m<130?.9:.83;const z=zonaDi(o),mq=o.mq||mqMio[o.id];if(!(mq>0)||!z||!(o.prezzo>0))return null;
  const val=mq*(par.riv==="centrale"?(z[1]+z[2])/2:z[1]),oggiV=mq*(z[3]+z[4])/2,netta=val*(1-par.vendita/100),lav=mq*par.lavori,fissi=par.fisse+lav+(o.arretrati||0),reg=1+par.registro/100;
  const costo=o.prezzo*reg+fissi,gl=netta-costo,g=gl-Math.max(0,gl)*par.tasse/100;
- const st=statoDi(o),D=difetti(o),lA=st==="buono"?LAVB:st==="discreto"?par.lavL:par.lavAff,base=o.prezzo*reg+par.fisse+(o.arretrati||0),invA=base+mq*lA,can=mq*z[5]*(1-par.scCan/100),mesi=Math.max(0,12-par.sfitto),nt=1-par.tasse/100,cg=mq*par.gest;
+ const st=statoDi(o),D=difetti(o),lA=st==="buono"?LAVB:st==="discreto"?par.lavL:par.lavAff,base=o.prezzo*reg+par.fisse+(o.arretrati||0),invA=base+mq*lA,can=mq*z[5]*fMq(mq)*(1-par.scCan/100),mesi=Math.max(0,12-par.sfitto),nt=1-par.tasse/100,cg=mq*par.gest;
  const netA=can*mesi*nt-cg,resa=netA/invA*100,canMin=mesi*nt>0?(invA*SO.sogliaA/100+cg)/(mesi*nt):Infinity,m20=1+SO.sogliaV/100/Math.max(.01,1-par.tasse/100);
  // rivenderlo com'è: minimo della zona per una casa da ristrutturare, meno i difetti noti; 900 € di documenti e 180 € al mese di spese
  const valO=mq*z[3]*D.k,mO=par.mesiO+D.mesi,nO=valO*(1-par.vendita/100)-900-180*mO,glO=nO-base,gO=glO-Math.max(0,glO)*par.tasse/100,roiO=gO/base*100;
@@ -156,7 +156,7 @@ const LAVB=150,testoDi=o=>[o.stato,o.note,...(Array.isArray(o.avvisi)?o.avvisi:[
 function statoDi(o){const t=testoDi(o);if(/pessimo|cattivo stato|ristrutturazione completa|da ristrutturare|lavori fermi|lavori non finiti|non a norma|stato originale|finiture vecchie|ripristino/.test(t))return"rifare";return /ristrutturato|buono stato|condizioni (generali )?buone|abitabile\.|^abitabile/.test(t)?"buono":/stato discreto/.test(t)?"discreto":""}
 function difetti(o){const t=testoDi(o),p=(o.piano||"").toLowerCase(),n=+(/\d+/.exec(p)||[0])[0],T=[],stop=[];let k=1,mesi=0;const d=(x,q)=>{k*=1-q/100;T.push(`${x} (−${q}%)`)};
  if(/pessimo|cattivo stato|ristrutturazione completa|lavori fermi|lavori non finiti/.test(t))d("in cattivo stato",15);
- if(/senza ascensore/.test(t)&&n>=2)d("senza ascensore",n>=4?15:8);if(/terra|rialzat|seminterr/.test(p))d("piano basso",10);if(/infiltrazion/.test(t))d("infiltrazioni",5);
+ if(/senza ascensore/.test(t)&&n>=2)d("senza ascensore",n>=3?17:8);if(/terra|rialzat|seminterr/.test(p))d("piano basso",10);if(/infiltrazion/.test(t))d("infiltrazioni",5);
  if(/^occupato|liberazione/i.test(o.occupazione||"")){mesi=6;T.push("6 mesi in più per liberarlo");if(!/senza titolo|liberazione/i.test(o.occupazione))stop.push("chi lo occupa: con un contratto valido può restare")}
  if(/sottotetto non|mansarda|soffitta non abitabile/.test(t))stop.push("una parte non è abitabile: i metri quadri veri sono meno");if(/superficie minima|20 m² netti/.test(t))stop.push("può essere troppo piccolo per essere un alloggio");if(/serve la superficie commerciale/.test(t))stop.push("manca la superficie commerciale");if(/discordanti/.test(t))stop.push("metri quadri da verificare");if(/due unità separate/.test(t))stop.push("sono due unità separate");if(/destinazione d'uso/.test(t))stop.push("va verificato se è una casa o un ufficio");if(/non autorizzat/.test(t))stop.push("ci sono lavori non autorizzati");if(/zona incerta/.test(t))stop.push("zona incerta: i prezzi possono essere altri");if(/nuda propriet/.test(t))stop.push("è una nuda proprietà");if(/gabinetto in comune/.test(t))stop.push("il gabinetto è in comune");
  return{k,mesi,t:T,stop}}
@@ -169,8 +169,8 @@ $("ocFiltri").onclick=e=>{const b=e.target.closest("[data-f]");if(b){filtro=b.da
 function minimo(o){const z=zonaDi(o);if(!z||!(o.prezzo>0))return 0;const m=1+SO.sogliaV/100/Math.max(.01,1-par.tasse/100),
  u=(par.riv==="centrale"?(z[1]+z[2])/2:z[1])*(1-par.vendita/100)-par.lavori*m;return u>0?Math.ceil((o.prezzo*(1+par.registro/100)+par.fisse+(o.arretrati||0))*m/u):Infinity}
 // superficie minima perché l'affitto raggiunga la soglia
-function minimoA(o){const z=zonaDi(o);if(!z||!(o.prezzo>0))return 0;const s=SO.sogliaA/100,u=z[5]*(1-par.scCan/100)*Math.max(0,12-par.sfitto)*(1-par.tasse/100)-par.gest-s*par.lavAff;
- return u>0?Math.ceil(s*(o.prezzo*(1+par.registro/100)+par.fisse+(o.arretrati||0))/u):Infinity}
+function minimoA(o){const fMq=m=>m<40?1.2:m<50?1.09:m<65?1.04:m<80?.95:m<100?.92:m<130?.9:.83;const z=zonaDi(o);if(!z||!(o.prezzo>0))return 0;const s=SO.sogliaA/100,F=s*(o.prezzo*(1+par.registro/100)+par.fisse+(o.arretrati||0));
+ for(let m=20;m<=300;m++)if(m*(z[5]*fMq(m)*(1-par.scCan/100)*Math.max(0,12-par.sfitto)*(1-par.tasse/100)-par.gest-s*par.lavAff)>=F)return m;return Infinity}
 // superficie minima per rivenderlo com'è
 function minimoO(o){const z=zonaDi(o);if(!z||!(o.prezzo>0))return 0;const D=difetti(o),m=1+SO.sogliaV/100/Math.max(.01,1-par.tasse/100);return Math.ceil(((o.prezzo*(1+par.registro/100)+par.fisse+(o.arretrati||0))*m+900+180*(par.mesiO+D.mesi))/(z[3]*D.k*(1-par.vendita/100)))}
 const forse=o=>{if(!zonaDi(o))return false;const a=minimo(o),b=minimoA(o),c=minimoO(o);return(a>0&&a<=120)||(b>0&&b<=120)||(c>0&&c<=120)};
